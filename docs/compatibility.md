@@ -4,10 +4,10 @@ This project targets the Bitwarden Password Manager vault protocol. The
 primary target is **Vaultwarden** (and self-hosted Bitwarden Password Manager
 exposed through a single origin); **Bitwarden Cloud Password Manager** has an
 implemented split-endpoint mode, but live Cloud acceptance is deferred and
-unverified. The prepared `0.5.0-rc.4` source candidate retains the
-**Vaultwarden-only release scope**. It needs its own source and published-artifact
-qualification; the earlier `v0.5.0-rc.3` evidence does not qualify it. Neither a
-stable version label nor shared protocol code certifies other backends.
+unverified. The published `v0.5.0-rc.4` prerelease retains the
+**Vaultwarden-only release scope**. Its own [artifact qualification](stable-readiness.md#published-artifacts-and-current-source)
+is recorded separately from earlier rc.3 evidence. Neither a stable version
+label nor shared protocol code certifies other backends.
 Bitwarden Secrets
 Manager (`bws`) is not in scope and is not available in Vaultwarden in any case.
 

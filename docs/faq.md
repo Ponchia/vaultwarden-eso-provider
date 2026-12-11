@@ -29,16 +29,17 @@ Vaultwarden, or ESO component.
 
 ## Which release should I evaluate?
 
-The published candidate is **[v0.5.0-rc.3][rc3]**, a prerelease with
+The published candidate is **[v0.5.0-rc.4][rc4]**, a prerelease with
 **Vaultwarden-only qualification**. Stable `v0.5.0` has not been published.
 Current documentation follows `main`, which can include changes absent from
 that candidate. Start with the [release status and exact artifact evidence](stable-readiness.md#published-artifacts-and-current-source),
 then follow the [quickstart](quickstart.md) for the explicitly pinned candidate.
 
-The published candidate also contains dependency versions covered by the
-[11 December 2026 RustSec advisory inventory][candidate-advisories]. The source
-patches are **not in its published artifacts**. A clean source audit does not
-requalify those bytes; the linked record explains the evidence limits.
+The release includes `serde_json` 1.0.157 and `url` 2.5.9 for the
+[11 December 2026 RustSec advisory inventory][candidate-advisories]. The affected
+versions remain in the earlier `v0.5.0-rc.3` artifacts. Each release needs its
+own published-byte qualification; a source audit cannot replace that evidence.
+The linked record preserves the earlier advisory history and evidence limits.
 
 [candidate-advisories]: stable-readiness.md#published-candidate-dependency-advisories
 
@@ -47,7 +48,7 @@ Do not weaken the account's KDF to work around it or roll an Argon2 account
 back to that release. Review the [upgrade notes](release-notes.md) before
 changing a working installation.
 
-[rc3]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.3
+[rc4]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4
 
 ## Does it support Bitwarden Cloud?
 

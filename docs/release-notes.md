@@ -1,11 +1,12 @@
 # 0.5.0-rc.4 upgrade notes
 
-These notes describe the `0.5.0-rc.4` source candidate for a security maintenance
-prerelease. Source notes and version metadata do not establish publication or
-qualification. Confirm the matching [GitHub Release][releases], signed artifacts
-and native artifact-qualification evidence before installing it.
+These notes describe the published `v0.5.0-rc.4` security maintenance prerelease.
+Confirm the matching [GitHub Release][releases], signed artifacts and
+[recorded native artifact qualification][evidence] before installing it.
+Source notes and version metadata do not replace that evidence.
 
-[releases]: https://github.com/Ponchia/vaultwarden-eso-provider/releases
+[releases]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4
+[evidence]: https://ponchia.github.io/vaultwarden-eso-provider/stable-readiness/#published-artifacts-and-current-source
 
 **Release qualification scope: Vaultwarden only.** Bitwarden Cloud acceptance
 is deferred in #75 and is not a blocker for this release. Cloud support remains
@@ -15,7 +16,7 @@ still apply; see [stable readiness](https://github.com/Ponchia/vaultwarden-eso-p
 
 ## Changes since the published 0.5.0-rc.3
 
-The candidate selects `serde_json` **1.0.157** and `url` **2.5.9**, replacing
+The release includes `serde_json` **1.0.157** and `url` **2.5.9**, replacing
 `1.0.154` and `2.5.8` in the published `v0.5.0-rc.3` dependency inventory.
 These updates address RUSTSEC-2026-0649, RUSTSEC-2026-0650,
 RUSTSEC-2026-0659 and RUSTSEC-2026-0592; runtime notices are regenerated.
@@ -24,12 +25,12 @@ advisory match, not a demonstration that every issue is exploitable through
 the provider. The immutable `v0.5.0-rc.3` artifacts do not contain these fixes.
 A clean source audit does not replace qualification of the new published bytes.
 
-The candidate also carries the reviewed AES 0.9.4 patch update and additional
+The release also carries the reviewed AES 0.9.4 patch update and additional
 malformed ciphertext, authentication, padding and UTF-8 regression tests.
 A new bounded synthetic KDF example and reproducibility guide measure KDF cost;
 they do not establish end-to-end latency, load capacity or soak qualification.
 
-The chart source also includes its README, Apache-2.0 license and Artifact Hub
+The packaged chart includes its README, Apache-2.0 license and Artifact Hub
 metadata. The documentation site provides a complete first-secret quickstart,
 searchable guides and a Password Manager versus Secrets Manager FAQ. These
 packaging and documentation additions do not broaden backend compatibility.

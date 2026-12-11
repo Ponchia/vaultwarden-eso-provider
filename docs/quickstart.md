@@ -11,20 +11,20 @@ Sync one personal Vaultwarden login password into `app/app-login` with External
 Secrets Operator (ESO). This walkthrough uses one dedicated account, one exact
 item allowlist and a namespace-local `SecretStore`.
 
-**Release choice:** the commands pin the published `0.5.0-rc.3` prerelease.
+**Release choice:** the commands pin the published `0.5.0-rc.4` prerelease.
 Review its [release and artifact evidence][release] before installation. Its
 qualification covers Vaultwarden; Bitwarden Cloud remains unverified. Stable
 `0.5.0` is unpublished, and the previous stable `0.4.0` has a known Argon2 defect.
 See [release status](stable-readiness.md#published-artifacts-and-current-source).
 
-The pinned candidate contains dependency versions covered by the
-[11 December 2026 advisory inventory][candidate-advisories]. Current source
-patches are **absent from its published artifacts**. This walkthrough remains
-scoped to a dedicated account and a test cluster.
+The pinned candidate includes `serde_json` 1.0.157 and `url` 2.5.9 for the
+[11 December 2026 advisory inventory][candidate-advisories]. The earlier rc.3
+artifacts remain unchanged. This walkthrough remains scoped to a dedicated
+account and a test cluster; review the signed-artifact evidence before use.
 
 [candidate-advisories]: stable-readiness.md#published-candidate-dependency-advisories
 
-[release]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.3
+[release]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4
 
 ## 1. Prepare a dedicated account and cluster
 
@@ -109,7 +109,7 @@ kubectl --context "$BWESO_CONTEXT" -n bweso-system \
 
 helm --kube-context "$BWESO_CONTEXT" upgrade --install bweso \
   oci://ghcr.io/ponchia/charts/vaultwarden-eso-provider \
-  --namespace bweso-system --version 0.5.0-rc.3 \
+  --namespace bweso-system --version 0.5.0-rc.4 \
   --set-string config.singleOriginUrl="$BWESO_URL" \
   --set-string credentials.existingSecret.name=bweso-credentials \
   --set-string selectorPolicy.configMap.name=bweso-selector-policy \

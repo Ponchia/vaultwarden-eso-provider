@@ -26,23 +26,24 @@ with Bitwarden, Vaultwarden, or External Secrets Operator.
 
 ## Release status
 
-**Published prerelease: [v0.5.0-rc.3](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.3)**
-(5 November 2026), with **Vaultwarden-only release qualification**.
+**Published prerelease: [v0.5.0-rc.4](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4)**,
+with **Vaultwarden-only release qualification**.
 The stable `0.5.0` version is not published. Bitwarden Cloud remains unverified
 and deferred in [#75](https://github.com/Ponchia/vaultwarden-eso-provider/issues/75).
 
-The published `v0.5.0-rc.3` includes the October TLS and constant-time dependency
-fixes, alongside the earlier Argon2 and deletion-safety fixes. Its source commit
-is `11245a8371915cb11da2b690791753c65dddd5d0`; later changes on `main` are not
-included in those immutable artifacts. See [published artifacts versus current
+The published `v0.5.0-rc.4` includes `serde_json` 1.0.157 and `url` 2.5.9 for
+the December dependency advisories. It retains the earlier TLS, constant-time,
+Argon2 and deletion-safety fixes. See [published artifacts versus current
 source](docs/stable-readiness.md#published-artifacts-and-current-source) for the
-exact release evidence and remaining stable-release gates.
+publication date, exact source commit, release workflow and qualification of
+the signed published bytes. Later changes on `main` are not automatically
+included in those immutable artifacts.
 
-**Candidate advisory status (11 December 2026):** the published `v0.5.0-rc.3`
-contains dependency versions covered by `serde_json` and `url` advisories.
-The current source patches are **not in those published artifacts**; a clean
-source audit does not requalify them. See the [affected versions and evidence
-limits][candidate-advisories] before evaluating this candidate.
+**Earlier candidate advisory status (11 December 2026):** `v0.5.0-rc.3`
+contains the affected `serde_json` and `url` versions. Its immutable artifacts
+remain unchanged; the patches are distributed in `v0.5.0-rc.4`. Review the
+[affected versions and evidence limits][candidate-advisories] before selecting
+an older artifact or rolling back.
 
 [candidate-advisories]: docs/stable-readiness.md#published-candidate-dependency-advisories
 
@@ -88,7 +89,7 @@ For a first deployment, follow the [end-to-end quickstart](docs/quickstart.md).
 Read the [configuration guide](docs/install/eso-webhook.md) and
 [threat model](docs/threat-model.md) before adapting this shorter example.
 This example explicitly opts into
-`0.5.0-rc.3`; confirm its published artifacts and verification evidence on
+`0.5.0-rc.4`; confirm its published artifacts and verification evidence on
 GitHub Releases before installing. The Cloud qualification limitation above applies.
 
 Prerequisites: Kubernetes, ESO, Helm with OCI support, a dedicated user API key,
@@ -110,7 +111,7 @@ kubectl -n bweso-system create configmap bweso-selector-policy \
 
 helm upgrade --install bweso \
   oci://ghcr.io/ponchia/charts/vaultwarden-eso-provider \
-  --namespace bweso-system --version 0.5.0-rc.3 \
+  --namespace bweso-system --version 0.5.0-rc.4 \
   --set-string config.singleOriginUrl='https://vaultwarden.example.com' \
   --set-string credentials.existingSecret.name='bweso-credentials' \
   --set-string selectorPolicy.configMap.name='bweso-selector-policy'
