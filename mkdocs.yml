@@ -24,6 +24,7 @@ plugins:
 
 hooks:
   - scripts/docs_site.py
+  - scripts/docs_audience.py
 
 extra_css:
   - assets/site.css
@@ -67,6 +68,7 @@ nav:
       - Repository governance: repository-governance.md
       - Upstream references: reference-map.md
       - Documentation maintenance: documentation.md
+      - Privacy: privacy.md
       - Architecture decisions:
           - ESO webhook: decisions/0001-use-eso-webhook-first.md
           - Independent protocol boundary: decisions/0002-do-not-adopt-bitwarden-sdk.md

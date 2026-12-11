@@ -74,3 +74,5 @@ footer p { margin-bottom: .35rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.audience-control button { margin-left: .4rem; border: 1px solid currentColor; border-radius: .25rem; padding: .2rem .55rem; background: #fff; color: var(--vw-link); font: inherit; }

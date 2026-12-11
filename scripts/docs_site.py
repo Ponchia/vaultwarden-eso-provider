@@ -65,3 +65,30 @@ def on_page_markdown(markdown, page, config, files):
             prose.append(line)
     output.append(rewrite_text("".join(prose)))
     return "".join(output)
+
+
+def on_page_content(html, page, **_kwargs):
+    """Keep numeric section links usable by Bootstrap without breaking old URLs."""
+    def headings(items):
+        for item in items:
+            yield item
+            yield from headings(item.children)
+
+    for item in headings(page.toc):
+        if not item.id[:1].isdigit():
+            continue
+        previous = item.id
+        current = "section-" + previous
+        if f'id="{current}"' in html:
+            raise PluginError(f"{page.file.src_uri}: numeric heading alias conflicts: {current}")
+        pattern = re.compile(r'(<h[1-6]\b[^>]*\bid=")' + re.escape(previous) + r'("[^>]*>)')
+        # Preserve the original fragment as an anchor inside the same heading.
+        html, count = pattern.subn(
+            lambda match: match.group(1) + current + match.group(2)
+            + f'<span id="{previous}" aria-hidden="true"></span>',
+            html,
+        )
+        if count != 1:
+            raise PluginError(f"{page.file.src_uri}: expected one numbered heading: {previous}")
+        item.id = current
+    return html

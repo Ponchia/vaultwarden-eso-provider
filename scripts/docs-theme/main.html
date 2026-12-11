@@ -2,6 +2,7 @@
 
 {% block site_meta %}
 <meta charset="utf-8">
+<meta name="msvalidate.01" content="EBC08C0B8715398795FFEDE55C8375CA">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="{{ 'assets/favicon.svg' | url }}">
 {% if page %}
@@ -15,6 +16,9 @@
 {% endblock %}
 
 {% block extrahead %}
+{% if config.extra.audience_enabled and page %}
+<script type="module" src="{{ 'assets/audience.js' | url }}"></script>
+{% endif %}
 {% if page %}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ page.meta.title | default(page.title) | e }} · {{ config.site_name | e }}">
@@ -36,7 +40,8 @@
 {% endblock %}
 
 {% block footer %}
+{% if config.extra.audience_enabled and page %}<p id="audience-control"></p>{% endif %}
 <hr>
-<p>Vaultwarden ESO Provider · <a href="https://github.com/Ponchia/vaultwarden-eso-provider/blob/main/LICENSE">Apache-2.0</a> · <a href="https://github.com/Ponchia/vaultwarden-eso-provider">Source on GitHub</a></p>
+<p>Vaultwarden ESO Provider · <a href="https://github.com/Ponchia/vaultwarden-eso-provider/blob/main/LICENSE">Apache-2.0</a> · <a href="https://github.com/Ponchia/vaultwarden-eso-provider">Source on GitHub</a> · <a href="{{ 'privacy/' | url }}">Privacy</a></p>
 <p>Documentation follows <code>main</code>. Check <a href="{{ 'stable-readiness/' | url }}">release status</a> for published artifact scope.</p>
 {% endblock %}
