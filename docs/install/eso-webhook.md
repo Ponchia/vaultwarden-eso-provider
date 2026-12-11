@@ -8,6 +8,9 @@ Vaultwarden is the independently exercised backend. Do not combine a
 checkout chart with an old image and assume new settings are implemented.
 See [compatibility](../compatibility.md) before choosing a release.
 
+For a first installation, follow [the complete Vaultwarden quickstart](../quickstart.md).
+This page is the configuration reference for endpoint choices and advanced options.
+
 Install External Secrets Operator first. This project provides the Bitwarden
 Password Manager and Vaultwarden resolver behind ESO's generic webhook provider.
 
@@ -209,12 +212,14 @@ For each namespace or trust boundary:
   when the provider runtime itself must be isolated.
 
 Create a token-only webhook auth Secret in each namespace that uses a
-namespace-local `SecretStore`:
+namespace-local `SecretStore`. In legacy mode, use the same newline-free token
+file supplied to the provider above. In scoped mode, substitute a private file
+containing only that namespace's capability token:
 
 ```bash
 kubectl create namespace app
 kubectl -n app create secret generic bweso-webhook-auth \
-  --from-literal=webhook-token='token-for-this-trust-boundary'
+  --from-file=webhook-token=/secure/bweso/webhook-token
 kubectl -n app label secret bweso-webhook-auth \
   external-secrets.io/type=webhook
 ```

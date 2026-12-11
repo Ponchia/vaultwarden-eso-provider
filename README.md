@@ -9,6 +9,10 @@ A Rust [External Secrets Operator](https://external-secrets.io/) webhook provide
 for **Vaultwarden and Bitwarden Password Manager vault items**. It reads and
 decrypts selected item fields; ESO creates and refreshes Kubernetes Secrets.
 
+**[Documentation](https://ponchia.github.io/vaultwarden-eso-provider/)** ·
+**[Quickstart: your first Kubernetes Secret](docs/quickstart.md)** ·
+[Compatibility](docs/compatibility.md) · [FAQ](docs/faq.md)
+
 ```text
 Vaultwarden / Bitwarden Password Manager
     -> provider: authenticate, unlock, decrypt, enforce selector policy
@@ -33,6 +37,14 @@ is `11245a8371915cb11da2b690791753c65dddd5d0`; later changes on `main` are not
 included in those immutable artifacts. See [published artifacts versus current
 source](docs/stable-readiness.md#published-artifacts-and-current-source) for the
 exact release evidence and remaining stable-release gates.
+
+**Candidate advisory status (11 December 2026):** the published `v0.5.0-rc.3`
+contains dependency versions covered by `serde_json` and `url` advisories.
+The current source patches are **not in those published artifacts**; a clean
+source audit does not requalify them. See the [affected versions and evidence
+limits][candidate-advisories] before evaluating this candidate.
+
+[candidate-advisories]: docs/stable-readiness.md#published-candidate-dependency-advisories
 
 **The previous stable `v0.4.0` has a known Argon2 salt-preprocessing defect.**
 Do not weaken an account's KDF to work around it or use it to roll back an
@@ -72,8 +84,10 @@ See the [compatibility matrix](docs/compatibility.md).
 
 ## Install the prerelease chart
 
-Read the [install guide](docs/install/eso-webhook.md) and
-[threat model](docs/threat-model.md) first. This example explicitly opts into
+For a first deployment, follow the [end-to-end quickstart](docs/quickstart.md).
+Read the [configuration guide](docs/install/eso-webhook.md) and
+[threat model](docs/threat-model.md) before adapting this shorter example.
+This example explicitly opts into
 `0.5.0-rc.3`; confirm its published artifacts and verification evidence on
 GitHub Releases before installing. The Cloud qualification limitation above applies.
 

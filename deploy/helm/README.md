@@ -35,7 +35,7 @@ The default chart shape is intentionally small:
   in-cluster ingress paths that must preserve the Bitwarden/Vaultwarden
   hostname for TLS and HTTP host routing.
 
-Capability-scoped authentication is available on unreleased `main`. The
+Capability-scoped authentication is available since `0.5.0-rc.1`. The
 `v0.4.0` chart supports the legacy single-token mode only.
 
 Render it locally with non-secret lint values:

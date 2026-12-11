@@ -85,7 +85,7 @@ already scoped to the same trust boundary.
 
 ## Capability-scoped authentication
 
-This feature is available on unreleased `main`. The `v0.4.0` release supports
+This feature is available since `0.5.0-rc.1`. The `v0.4.0` release supports
 the legacy single-token mode only.
 
 Legacy authentication gives one bearer token every selector admitted by the

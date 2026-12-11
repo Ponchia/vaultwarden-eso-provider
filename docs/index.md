@@ -1,16 +1,61 @@
-# Documentation
+---
+title: Vaultwarden to Kubernetes Secrets
+description: "Move selected Vaultwarden vault fields into Kubernetes Secrets with a direct Rust webhook for External Secrets Operator. Start with the pinned prerelease quickstart."
+---
 
-This repository keeps user-facing documentation in Git so changes go through
-pull requests, CI, review, release-note labels, and the same history as the
-code.
+<!-- markdownlint-configure-file {"MD025": {"front_matter_title": ""}} -->
 
-- [Stable 0.5.0 readiness and distribution inventory](stable-readiness.md)
+# Vaultwarden to Kubernetes Secrets
+
+**Vaultwarden ESO Provider** connects your Vaultwarden vault to
+[External Secrets Operator](https://external-secrets.io/) (ESO). A direct Rust
+webhook authenticates, decrypts and returns the fields you allow. ESO creates
+and refreshes the Kubernetes Secrets your workloads use. No `bw` CLI is
+required at runtime.
+
+**[Start the quickstart: your first Kubernetes Secret](quickstart.md)**
+
+The guide takes a dedicated Vaultwarden account and one reviewed item through
+provider installation, a `SecretStore`, an `ExternalSecret`, and a check of the
+result. Already installed? Open the [configuration guide](install/eso-webhook.md)
+or [failure and recovery runbook](operations/failure-and-recovery.md).
+
+## Choose the release and scope
+
+| Question | Current answer |
+| --- | --- |
+| Which published candidate does the quickstart use? | **[v0.5.0-rc.3](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.3)**, a prerelease with **Vaultwarden-only qualification**. Stable `v0.5.0` has not been published. |
+| Does the candidate include the December dependency patches? | **No.** See the [11 December 2026 advisory inventory][candidate-advisories]. Source fixes do not update or requalify published artifacts. |
+| Is the previous stable release suitable for Argon2 accounts? | **`v0.4.0` has a known Argon2 salt-preprocessing defect.** Do not weaken the account's KDF or roll an Argon2 account back to it. Read the [upgrade notes](release-notes.md). |
+| Is Bitwarden Cloud qualified? | **No.** Endpoint configuration is implemented, but Cloud remains unverified and deferred in [#75](https://github.com/Ponchia/vaultwarden-eso-provider/issues/75). |
+| Are shared organization items or attachments supported? | **No.** Review the [compatibility matrix](compatibility.md) before choosing this integration. |
+
+Documentation follows `main`; later source changes are not automatically in
+published artifacts. See [release status and exact evidence](stable-readiness.md#published-artifacts-and-current-source).
+Automated release qualification is not an independent security audit or a
+production-soak result.
+
+[candidate-advisories]: stable-readiness.md#published-candidate-dependency-advisories
+
+## Check the trust boundary
+
+Use a dedicated vault account with only the items your infrastructure needs.
+A compromised provider can decrypt everything accessible to that account.
+Selector policy is item-level and limits callers; it does not limit a compromised
+provider. The default Service uses in-cluster **HTTP**, carrying bearer tokens
+and plaintext values: use a trusted pod network with reviewed NetworkPolicy
+rules, or TLS/mTLS. Read the [threat model](threat-model.md) before deployment.
+
+If you use Bitwarden Secrets Manager rather than Password Manager vault items,
+start with the [integration FAQ](faq.md). They are separate products.
 
 ## Start Here
 
 | Goal | Document |
 | --- | --- |
+| Sync your first Vaultwarden item | [End-to-end quickstart](quickstart.md) |
 | Understand what the project is | [README](../README.md) |
+| Choose the right integration | [FAQ](faq.md) |
 | Distinguish published artifacts from unreleased source | [Release status and exact evidence](stable-readiness.md#published-artifacts-and-current-source) |
 | Install the provider with ESO | [ESO webhook install](install/eso-webhook.md) |
 | Choose Vaultwarden or Bitwarden endpoints | [Compatibility](compatibility.md) |
@@ -40,7 +85,8 @@ code.
 | Track user-facing changes | [Changelog](../CHANGELOG.md) |
 | Govern repository settings | [Repository governance](repository-governance.md) |
 | Track planned work | [Roadmap](roadmap.md) |
-| Review architecture decisions | [Architecture decisions](decisions) |
+| Review architecture decisions | [Architecture decisions](https://github.com/Ponchia/vaultwarden-eso-provider/tree/main/docs/decisions) |
+| Update and preview this site | [Documentation maintenance](documentation.md) |
 
 ## Reference
 

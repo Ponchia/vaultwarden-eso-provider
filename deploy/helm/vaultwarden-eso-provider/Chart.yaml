@@ -16,3 +16,13 @@ keywords:
   - external-secrets
   - kubernetes
   - secrets
+annotations:
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/category: security
+  artifacthub.io/links: |
+    - name: documentation
+      url: https://ponchia.github.io/vaultwarden-eso-provider/
+    - name: quickstart
+      url: https://ponchia.github.io/vaultwarden-eso-provider/quickstart/
+    - name: support
+      url: https://github.com/Ponchia/vaultwarden-eso-provider/issues

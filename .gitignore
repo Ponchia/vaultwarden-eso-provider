@@ -27,3 +27,6 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Generated MkDocs output.
+/.site/

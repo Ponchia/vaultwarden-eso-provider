@@ -1,0 +1,76 @@
+/* System fonts and bundled theme assets keep the site self-contained. */
+:root {
+  --vw-ink: #193b30;
+  --vw-link: #176345;
+  --vw-surface: #f5f8f6;
+}
+
+body {
+  color: #263b32;
+  background: #fff;
+  line-height: 1.65;
+}
+
+body::before { display: none; }
+
+.navbar.bg-primary { background: var(--vw-ink) !important; }
+.navbar-brand { font-weight: 650; letter-spacing: -.025em; }
+.navbar-dark .navbar-nav .nav-link { color: #e7f3ed; }
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus { color: #fff; }
+
+a { color: var(--vw-link); text-underline-offset: .15em; }
+a:hover { color: #104831; }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid #b66b08;
+  outline-offset: 3px;
+}
+
+h1, h2, h3, h4 { color: var(--vw-ink); font-weight: 650; }
+h1 { font-size: clamp(2rem, 3.8vw, 2.8rem); line-height: 1.15; margin-bottom: 1.2rem; }
+h2 { font-size: 1.6rem; margin-top: 2.3rem; }
+h3 { font-size: 1.2rem; margin-top: 1.8rem; }
+main { min-width: 0; overflow-wrap: anywhere; }
+main > p, main > ul, main > ol { max-width: 76ch; }
+main > p:first-of-type { font-size: 1.12rem; }
+main > p a { font-weight: 550; }
+
+pre {
+  background: var(--vw-surface);
+  border: 1px solid #d5e0d9;
+  border-radius: .45rem;
+  padding: 1.1rem;
+}
+pre code { font-size: .88rem; line-height: 1.5; }
+code { color: #345b44; overflow-wrap: anywhere; }
+
+main table { display: block; overflow-x: auto; max-width: 100%; }
+main th { color: var(--vw-ink); background: var(--vw-surface); }
+blockquote { padding: .8rem 1rem; border-left: 4px solid #49775b; background: var(--vw-surface); }
+blockquote p:last-child { margin-bottom: 0; }
+.bs-sidebar { border-color: #d5e0d9; background: var(--vw-surface); }
+.bs-sidebar .nav > li > a.active { color: var(--vw-link); border-right-color: var(--vw-link); }
+
+.skip-link {
+  position: fixed;
+  left: .75rem;
+  top: -6rem;
+  z-index: 1100;
+  background: #fff;
+  color: var(--vw-ink);
+  padding: .5rem 1rem;
+  border: 2px solid currentColor;
+}
+.skip-link:focus { top: .5rem; }
+footer { margin-top: 3rem; color: #4a5e52; font-size: .9rem; }
+footer p { margin-bottom: .35rem; }
+
+@media (max-width: 767.98px) {
+  h1 { margin-top: .5rem; }
+  main { padding-inline: 1rem; }
+  pre { padding: .8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}

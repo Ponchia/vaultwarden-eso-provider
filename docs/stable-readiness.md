@@ -34,6 +34,26 @@ is follow-up work, not a release blocker. Cloud support remains unverified;
 no Cloud test was run or recorded as passed by changing this policy. External
 review and measured load/soak work remain separate in #76; no audit is claimed.
 
+## Published candidate dependency advisories
+
+A review on **11 December 2026** found these affected runtime dependency
+versions in the `v0.5.0-rc.3` release lockfile:
+
+| Dependency | Published `v0.5.0-rc.3` | Source patch | RustSec advisories |
+| --- | --- | --- | --- |
+| `serde_json` | `1.0.154` | `1.0.157` | [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html), [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html), [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html) |
+| `url` | `2.5.8` | `2.5.9` | [RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592.html) |
+
+This is a dependency inventory/advisory match, not demonstrated exploitability
+through the provider's service. It does not establish that every issue is
+reachable in the provider's configured features and request paths.
+
+The source patches are **absent from the published `v0.5.0-rc.3` images and
+binaries**. This source update does not publish a patched binary release.
+A clean source audit does not requalify the published bytes. Delivering these
+fixes requires a new, explicitly authorized release with matching artifact
+qualification; existing tags and downloads remain immutable.
+
 ## Backend release scope
 
 `release-readiness.json` schema 2 declares `releaseScope: vaultwarden-only`
