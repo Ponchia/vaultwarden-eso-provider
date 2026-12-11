@@ -1,34 +1,51 @@
 # Stable 0.5.0 readiness
 
-`v0.5.0` is **not published**. The source prepares **`v0.5.0-rc.4`** with the
-December dependency patches. This candidate still requires publication and
-qualification of its signed artifacts. The latest published prerelease is
-[`v0.5.0-rc.3`](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.3),
-released on **5 November 2026** with refreshed TLS and constant-time dependencies.
-The recorded `v0.5.0-rc.1` acceptance remains historical evidence and does not
-qualify the newer dependency graph.
+`v0.5.0` is **not published**. The latest published prerelease is
+[`v0.5.0-rc.4`](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4),
+which includes the December dependency patches and retains the **Vaultwarden-only
+release scope**. Its publication and exact artifact evidence are recorded below.
+The earlier rc.1 and rc.3 qualification records remain historical evidence;
+they do not qualify a newer dependency graph.
 
 ## Published artifacts and current source
 
-The published `v0.5.0-rc.3` was built from
+### Current v0.5.0-rc.4 evidence
+
+| Evidence | Verified record |
+| --- | --- |
+| Publication date | 11 December 2026 |
+| Exact release source commit | [`90b09d932b57c1580cb326cd894fb86873827207`](https://github.com/Ponchia/vaultwarden-eso-provider/commit/90b09d932b57c1580cb326cd894fb86873827207) |
+| Release publication workflow | [Release run 48875967166](https://github.com/Ponchia/vaultwarden-eso-provider/actions/runs/48875967166) |
+| Signed published-byte qualification | [Qualification run 48877706181](https://github.com/Ponchia/vaultwarden-eso-provider/actions/runs/48877706181) |
+| AMD64 and ARM64 result | **Passed on both native architectures** |
+
+Use the release's checksum-covered manifest and verification instructions to
+pin its image and chart. Published-byte qualification must identify the exact
+release tag and signed artifacts, use the downloaded bytes without rebuilding,
+and pass on both native architectures. Source-only checks do not establish
+that evidence. Generated digests remain with the signed release inventory.
+
+Later changes on `main` are **not automatically included** in the published
+release ([changes after rc.4](https://github.com/Ponchia/vaultwarden-eso-provider/compare/v0.5.0-rc.4...main)).
+A green `main` build does not update an installed image or qualify different
+source as the published artifact. Never move an existing release tag or replace
+its downloads to incorporate later changes.
+
+### Historical v0.5.0-rc.3 evidence
+
+The earlier `v0.5.0-rc.3` release was published on **5 November 2026**, from
 [`11245a8371915cb11da2b690791753c65dddd5d0`](https://github.com/Ponchia/vaultwarden-eso-provider/commit/11245a8371915cb11da2b690791753c65dddd5d0).
 Its [post-publication qualification](https://github.com/Ponchia/vaultwarden-eso-provider/actions/runs/42044400691)
 passed on native AMD64 and ARM64 against the downloaded signed artifacts, rather
 than a rebuild of `main`. This is dated release evidence, not a fresh dependency
 scan or an independent security audit.
 
-Use the release's checksum-covered manifest and verification instructions to pin
-its image and chart. The source has since received a dependency update and
-additional tests ([changes after this release](https://github.com/Ponchia/vaultwarden-eso-provider/compare/v0.5.0-rc.3...main)).
-Those changes are prepared in the **`0.5.0-rc.4` source candidate**, and remain
-unreleased until its publication succeeds. A green `main` build does not update
-an installed image or qualify source as a published artifact. Never move the
-existing `v0.5.0-rc.3` tag or replace its downloads to incorporate later changes.
+The December patches are distributed in rc.4; they are not added retroactively
+to the immutable rc.3 artifacts. Review the dated advisory inventory below
+before selecting or restoring an rc.3 artifact.
 
-The new candidate must pass qualification of its exact source and packaged
-artifacts, then publication and verification of the signed released bytes.
 Stable promotion needs its own matching metadata and acceptance evidence;
-prerelease checks do not automatically qualify `v0.5.0`.
+prerelease qualification does not automatically qualify `v0.5.0`.
 
 On 16 October 2026 the maintainer deferred Bitwarden Cloud acceptance. The
 `0.5.0` release line has **Vaultwarden-only qualification**: issue #75
@@ -41,7 +58,7 @@ review and measured load/soak work remain separate in #76; no audit is claimed.
 A review on **11 December 2026** found these affected runtime dependency
 versions in the `v0.5.0-rc.3` release lockfile:
 
-| Dependency | Published `v0.5.0-rc.3` | Source patch | RustSec advisories |
+| Dependency | Published rc.3 | Published rc.4 | RustSec advisories |
 | --- | --- | --- | --- |
 | `serde_json` | `1.0.154` | `1.0.157` | [RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649.html), [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650.html), [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659.html) |
 | `url` | `2.5.8` | `2.5.9` | [RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592.html) |
@@ -50,18 +67,18 @@ This is a dependency inventory/advisory match, not demonstrated exploitability
 through the provider's service. It does not establish that every issue is
 reachable in the provider's configured features and request paths.
 
-The `0.5.0-rc.4` source candidate selects the source-patch versions above.
-These fixes are **absent from the published `v0.5.0-rc.3` images and binaries**.
-Preparing the candidate does not publish a patched binary release.
-A clean source audit does not requalify the published bytes. Delivering these
-fixes requires a new, explicitly authorized release with matching artifact
-qualification; existing tags and downloads remain immutable.
+The `v0.5.0-rc.4` release includes the patched versions above, with its own
+published-byte qualification recorded in the current release evidence. These
+fixes remain **absent from the immutable `v0.5.0-rc.3` images and binaries**.
+A clean source audit cannot replace qualification of published bytes. Future
+runtime changes need a new authorized release and matching qualification;
+existing tags and downloads remain immutable.
 
 ## Backend release scope
 
 `release-readiness.json` schema 2 declares `releaseScope: vaultwarden-only`
 and `cloud: {status: deferred, issue: 75}`. Its `targetVersion` follows the exact
-candidate version, currently `0.5.0-rc.4`. Both the admission script and the
+distribution version, currently `0.5.0-rc.4`. Both the admission script and the
 signed distribution validator enforce that exact boundary. Missing/unknown
 scopes, a changed target version, private fields or a fabricated Cloud pass are
 refused. The deferral is shipped in the checksum-covered readiness attachment.
@@ -71,7 +88,7 @@ Rust, security, interoperability and **both native Vaultwarden/ESO packaged
 checks** remain mandatory through `release_gates.py`. Public artifact signatures,
 checksums, provenance and post-publication verification remain unchanged.
 The scope decision itself changes no endpoints, credentials or deployment.
-The candidate retains the earlier maintenance fixes described below. Runtime
+The release retains the earlier maintenance fixes described below. Runtime
 changes require fresh exact-head qualification and an authorized new release.
 
 ## What the distribution includes
@@ -112,14 +129,14 @@ checksum-pinned upstream SPDX 2.3 schema.
 ## Locked dependencies and static analysis
 
 Earlier release-scope maintenance addressed four rustls advisories, retained
-in this candidate. `Cargo.lock` selects **rustls 0.23.46** for
+in this release. `Cargo.lock` selects **rustls 0.23.46** for
 [RUSTSEC-2026-0346](https://rustsec.org/advisories/RUSTSEC-2026-0346),
 [RUSTSEC-2026-0347](https://rustsec.org/advisories/RUSTSEC-2026-0347.html),
 [RUSTSEC-2026-0348](https://rustsec.org/advisories/RUSTSEC-2026-0348.html) and
 [RUSTSEC-2026-0349](https://rustsec.org/advisories/RUSTSEC-2026-0349.html).
-Dependency notices are regenerated. This patch changes the runtime-input
-fingerprint, so source/native qualification must run again on its exact commit;
-old binary evidence is not reused as proof for the patched artifact.
+Dependency notices follow the locked runtime graph. A change to the
+runtime-input fingerprint requires fresh source/native qualification on its
+exact commit; old binary evidence does not qualify a different artifact.
 Advisory checks remain enabled; this is not a claim that every advisory was
 reachable in the provider's configured feature set.
 
@@ -172,9 +189,9 @@ does not qualify `v0.5.0`.
 
 ## Qualify a new Vaultwarden-scoped release
 
-Keep the published `v0.5.0-rc.3` tag and artifacts unchanged. For the prepared
-`v0.5.0-rc.4` candidate, pass the exact-head source, interoperability and both
-native packaged checks before creating the new tag.
+Keep the published `v0.5.0-rc.3` and `v0.5.0-rc.4` tags and artifacts unchanged.
+For a later candidate, update its version deliberately and pass the exact-head
+source, interoperability and both native packaged checks before its new tag.
 Stable `v0.5.0` publication remains a separate maintainer decision. Cloud
 acceptance stays deferred for the Vaultwarden-only scope.
 

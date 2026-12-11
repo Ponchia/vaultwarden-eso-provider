@@ -24,8 +24,8 @@ or [failure and recovery runbook](operations/failure-and-recovery.md).
 
 | Question | Current answer |
 | --- | --- |
-| Which published candidate does the quickstart use? | **[v0.5.0-rc.3](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.3)**, a prerelease with **Vaultwarden-only qualification**. Stable `v0.5.0` has not been published. |
-| Does the candidate include the December dependency patches? | **No.** See the [11 December 2026 advisory inventory][candidate-advisories]. Source fixes do not update or requalify published artifacts. |
+| Which published candidate does the quickstart use? | **[v0.5.0-rc.4](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4)**, a prerelease with **Vaultwarden-only qualification**. Stable `v0.5.0` has not been published. |
+| Does the candidate include the December dependency patches? | **Yes:** `serde_json` 1.0.157 and `url` 2.5.9. The [11 December 2026 advisory inventory][candidate-advisories] records the affected earlier rc.3 versions and the evidence limits. |
 | Is the previous stable release suitable for Argon2 accounts? | **`v0.4.0` has a known Argon2 salt-preprocessing defect.** Do not weaken the account's KDF or roll an Argon2 account back to it. Read the [upgrade notes](release-notes.md). |
 | Is Bitwarden Cloud qualified? | **No.** Endpoint configuration is implemented, but Cloud remains unverified and deferred in [#75](https://github.com/Ponchia/vaultwarden-eso-provider/issues/75). |
 | Are shared organization items or attachments supported? | **No.** Review the [compatibility matrix](compatibility.md) before choosing this integration. |

@@ -12,11 +12,11 @@ before release so generated notes land in the right category.
 
 Stable publication remains a separate release decision.
 
-## v0.5.0-rc.4 — Candidate
+## v0.5.0-rc.4 — Prerelease
 
-Prepared security maintenance prerelease for the Vaultwarden-qualified release
-line. GitHub Releases records publication and exact artifact evidence; source
-and candidate checks alone do not qualify published bytes.
+Published security maintenance prerelease for the Vaultwarden-qualified release
+line. See the [publication and exact artifact evidence](docs/stable-readiness.md#published-artifacts-and-current-source).
+Source and candidate checks alone do not qualify published bytes.
 
 - Patch `serde_json` to 1.0.157 and `url` to 2.5.9 for
   RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659 and
@@ -32,7 +32,7 @@ and candidate checks alone do not qualify published bytes.
 - Provide a complete Vaultwarden first-secret quickstart, integration FAQ,
   searchable public documentation and explicit published-artifact boundaries.
 - Include a README, license and Artifact Hub discovery metadata in the chart.
-  Existing published chart and image artifacts remain unchanged.
+  Earlier published chart and image artifacts remain unchanged.
 - Keep the release scope Vaultwarden-only; Bitwarden Cloud acceptance remains
   deferred and unverified in #75. Prereleases preserve stable/latest aliases.
 
