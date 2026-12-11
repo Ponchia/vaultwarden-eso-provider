@@ -1,6 +1,7 @@
 # Candidate qualification
 
-`0.5.0-rc.3` is a **prerelease candidate** for the Vaultwarden release line.
+`0.5.0-rc.4` is the prepared **source candidate** for the Vaultwarden release
+line. The published `v0.5.0-rc.3` evidence does not qualify this new candidate.
 GitHub Releases records publication and exact artifact evidence. Candidate
 checks alone neither publish artifacts nor establish that released bytes passed.
 The `0.5.0` release line is scoped to Vaultwarden only. Bitwarden Cloud
@@ -38,11 +39,12 @@ must not be presented as Bitwarden Cloud verification.
 
 ## Verify published artifacts without rebuilding
 
-Select the release tag as both the workflow ref and the validated input:
+After the matching release has been published, select its tag as both the
+workflow ref and the validated input. For the prepared candidate, this will be:
 
 ```bash
-gh workflow run qualification.yml --ref v0.5.0-rc.3 \
-  -f release_tag=v0.5.0-rc.3
+gh workflow run qualification.yml --ref v0.5.0-rc.4 \
+  -f release_tag=v0.5.0-rc.4
 ```
 
 This mode downloads the signed release archive, checks its checksum against

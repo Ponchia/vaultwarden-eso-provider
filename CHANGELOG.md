@@ -12,15 +12,29 @@ before release so generated notes land in the right category.
 
 Stable publication remains a separate release decision.
 
-- Patch the source dependency inventory to `serde_json` 1.0.157 and `url` 2.5.9
-  for RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659 and
-  RUSTSEC-2026-0592; regenerate runtime notices. These fixes are absent from
-  the published `v0.5.0-rc.3` artifacts and require a subsequent qualified release.
+## v0.5.0-rc.4 — Candidate
 
-- Publish documentation with a complete Vaultwarden first-secret quickstart,
-  integration FAQ, searchable guides and explicit published-artifact boundaries.
-- Include a README, license and Artifact Hub discovery metadata in the chart
-  source for its next release; existing published artifacts are unchanged.
+Prepared security maintenance prerelease for the Vaultwarden-qualified release
+line. GitHub Releases records publication and exact artifact evidence; source
+and candidate checks alone do not qualify published bytes.
+
+- Patch `serde_json` to 1.0.157 and `url` to 2.5.9 for
+  RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659 and
+  RUSTSEC-2026-0592, with the required `form_urlencoded` 1.2.3 update.
+  These patches are absent from published `v0.5.0-rc.3` artifacts.
+- Include the reviewed AES 0.9.4 patch update and regenerated dependency
+  notices, together with the previously merged workflow action-pin updates.
+- Expand malformed ciphertext, authentication, padding and UTF-8 regression
+  coverage without changing the provider's cryptographic algorithms.
+- Add a bounded synthetic KDF cost example and reproducibility guide. Its
+  measurements do not establish end-to-end latency, load capacity or soak
+  qualification.
+- Provide a complete Vaultwarden first-secret quickstart, integration FAQ,
+  searchable public documentation and explicit published-artifact boundaries.
+- Include a README, license and Artifact Hub discovery metadata in the chart.
+  Existing published chart and image artifacts remain unchanged.
+- Keep the release scope Vaultwarden-only; Bitwarden Cloud acceptance remains
+  deferred and unverified in #75. Prereleases preserve stable/latest aliases.
 
 ## v0.5.0-rc.3 — Candidate
 
