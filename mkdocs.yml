@@ -1,0 +1,76 @@
+site_name: Vaultwarden ESO
+site_url: https://ponchia.github.io/vaultwarden-eso-provider/
+site_description: >-
+  Sync selected Vaultwarden vault fields to Kubernetes Secrets with a direct
+  Rust webhook for External Secrets Operator. Install, configure, and operate
+  the Vaultwarden-qualified prerelease.
+repo_url: https://github.com/Ponchia/vaultwarden-eso-provider
+repo_name: GitHub
+edit_uri: ""
+docs_dir: docs
+site_dir: .site
+strict: true
+
+theme:
+  name: mkdocs
+  custom_dir: scripts/docs-theme
+  highlightjs: false
+  navigation_depth: 2
+  color_mode: light
+
+plugins:
+  - search:
+      lang: en
+
+hooks:
+  - scripts/docs_site.py
+
+extra_css:
+  - assets/site.css
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+    absolute_links: warn
+
+nav:
+  - Overview: index.md
+  - Quickstart: quickstart.md
+  - Guides:
+      - Installation: install/eso-webhook.md
+      - Compatibility: compatibility.md
+      - Selectors and policy: selectors-and-policy.md
+      - Security boundaries: threat-model.md
+      - FAQ: faq.md
+      - Release verification: release-verification.md
+      - Upgrade notes: release-notes.md
+  - Operations:
+      - Failure and recovery: operations/failure-and-recovery.md
+      - Observability: operations/observability.md
+      - Secret migrations: operations/migration-runbook.md
+      - Restart behavior: operations/restarts.md
+  - Project:
+      - Release status: stable-readiness.md
+      - Roadmap: roadmap.md
+      - Architecture: architecture.md
+      - Cryptography: crypto-notes.md
+      - Live testing: live-testing.md
+      - Performance evidence: performance-evidence.md
+      - Candidate qualification: release-qualification.md
+      - Release checklist: public-release-checklist.md
+      - Repository governance: repository-governance.md
+      - Upstream references: reference-map.md
+      - Documentation maintenance: documentation.md
+      - Architecture decisions:
+          - ESO webhook: decisions/0001-use-eso-webhook-first.md
+          - Independent protocol boundary: decisions/0002-do-not-adopt-bitwarden-sdk.md
+          - Prometheus emitter: decisions/0003-keep-handrolled-prometheus-emitter.md
+          - Selector policy reloads: decisions/0004-hot-reloadable-selector-policy.md
+          - Bounded stale cache: decisions/0005-bounded-stale-cache.md
+          - Scoped authentication: decisions/0006-capability-scoped-auth.md

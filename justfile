@@ -49,6 +49,10 @@ docs:
   jq -e . examples/grafana/*.json >/dev/null
   ruby -e 'require "yaml"; ARGV.each { |path| YAML.safe_load(File.read(path), aliases: true) }' examples/prometheus/*.yaml deploy/eso/*.yaml
 
+# Build the public docs with the hash-locked Python dependencies installed.
+docs-site:
+  python3 -m mkdocs build --strict
+
 # Validate GitHub Actions and issue-template YAML.
 workflows:
   actionlint .github/workflows/*.yml

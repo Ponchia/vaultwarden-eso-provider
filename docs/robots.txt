@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ponchia.github.io/vaultwarden-eso-provider/sitemap.xml

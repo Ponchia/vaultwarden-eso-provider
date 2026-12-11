@@ -16,7 +16,7 @@ Recommended order:
   sourced from a ConfigMap (onboard items with no provider restart).
 - `scoped-auth-policy-secret.example.yaml`: provider-side Secret containing
   multiple bearer-token capabilities with independent selector allowlists
-  (unreleased `main`; not available in `v0.4.0`).
+  (available since `0.5.0-rc.1`; not available in `v0.4.0`).
 - `reloader.example.yaml`: Stakater Reloader annotation pattern.
 - `clustersecretstore.warning.example.yaml`: shared store pattern with the
   security warning that should accompany it.

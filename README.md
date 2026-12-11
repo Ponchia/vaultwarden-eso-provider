@@ -9,6 +9,10 @@ A Rust [External Secrets Operator](https://external-secrets.io/) webhook provide
 for **Vaultwarden and Bitwarden Password Manager vault items**. It reads and
 decrypts selected item fields; ESO creates and refreshes Kubernetes Secrets.
 
+**[Documentation](https://ponchia.github.io/vaultwarden-eso-provider/)** ·
+**[Quickstart: your first Kubernetes Secret](docs/quickstart.md)** ·
+[Compatibility](docs/compatibility.md) · [FAQ](docs/faq.md)
+
 ```text
 Vaultwarden / Bitwarden Password Manager
     -> provider: authenticate, unlock, decrypt, enforce selector policy
@@ -72,8 +76,10 @@ See the [compatibility matrix](docs/compatibility.md).
 
 ## Install the prerelease chart
 
-Read the [install guide](docs/install/eso-webhook.md) and
-[threat model](docs/threat-model.md) first. This example explicitly opts into
+For a first deployment, follow the [end-to-end quickstart](docs/quickstart.md).
+Read the [configuration guide](docs/install/eso-webhook.md) and
+[threat model](docs/threat-model.md) before adapting this shorter example.
+This example explicitly opts into
 `0.5.0-rc.3`; confirm its published artifacts and verification evidence on
 GitHub Releases before installing. The Cloud qualification limitation above applies.
 

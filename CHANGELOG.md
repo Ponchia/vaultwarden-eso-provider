@@ -12,6 +12,11 @@ before release so generated notes land in the right category.
 
 Stable publication remains a separate release decision.
 
+- Publish documentation with a complete Vaultwarden first-secret quickstart,
+  integration FAQ, searchable guides and explicit published-artifact boundaries.
+- Include a README, license and Artifact Hub discovery metadata in the chart
+  source for its next release; existing published artifacts are unchanged.
+
 ## v0.5.0-rc.3 — Candidate
 
 Security maintenance prerelease for the Vaultwarden-qualified release line.
