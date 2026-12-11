@@ -1,6 +1,8 @@
 # Stable 0.5.0 readiness
 
-`v0.5.0` is **not published**. The latest published prerelease is
+`v0.5.0` is **not published**. The source prepares **`v0.5.0-rc.4`** with the
+December dependency patches. This candidate still requires publication and
+qualification of its signed artifacts. The latest published prerelease is
 [`v0.5.0-rc.3`](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.3),
 released on **5 November 2026** with refreshed TLS and constant-time dependencies.
 The recorded `v0.5.0-rc.1` acceptance remains historical evidence and does not
@@ -18,15 +20,15 @@ scan or an independent security audit.
 Use the release's checksum-covered manifest and verification instructions to pin
 its image and chart. The source has since received a dependency update and
 additional tests ([changes after this release](https://github.com/Ponchia/vaultwarden-eso-provider/compare/v0.5.0-rc.3...main)).
-Those changes are **unreleased** even while the source version still reads
-`0.5.0-rc.3`. A green `main` build does not update an installed image or qualify
-new source as the already-published artifact. Never move the existing tag or
-replace its downloads to incorporate later changes.
+Those changes are prepared in the **`0.5.0-rc.4` source candidate**, and remain
+unreleased until its publication succeeds. A green `main` build does not update
+an installed image or qualify source as a published artifact. Never move the
+existing `v0.5.0-rc.3` tag or replace its downloads to incorporate later changes.
 
-For a new candidate, select a new version, qualify its exact source and packaged
-artifacts, and obtain the maintainer's release decision. Stable promotion needs
-its own matching metadata and acceptance evidence; the prerelease's successful
-checks do not automatically authorize or qualify `v0.5.0`.
+The new candidate must pass qualification of its exact source and packaged
+artifacts, then publication and verification of the signed released bytes.
+Stable promotion needs its own matching metadata and acceptance evidence;
+prerelease checks do not automatically qualify `v0.5.0`.
 
 On 16 October 2026 the maintainer deferred Bitwarden Cloud acceptance. The
 `0.5.0` release line has **Vaultwarden-only qualification**: issue #75
@@ -48,8 +50,9 @@ This is a dependency inventory/advisory match, not demonstrated exploitability
 through the provider's service. It does not establish that every issue is
 reachable in the provider's configured features and request paths.
 
-The source patches are **absent from the published `v0.5.0-rc.3` images and
-binaries**. This source update does not publish a patched binary release.
+The `0.5.0-rc.4` source candidate selects the source-patch versions above.
+These fixes are **absent from the published `v0.5.0-rc.3` images and binaries**.
+Preparing the candidate does not publish a patched binary release.
 A clean source audit does not requalify the published bytes. Delivering these
 fixes requires a new, explicitly authorized release with matching artifact
 qualification; existing tags and downloads remain immutable.
@@ -58,7 +61,7 @@ qualification; existing tags and downloads remain immutable.
 
 `release-readiness.json` schema 2 declares `releaseScope: vaultwarden-only`
 and `cloud: {status: deferred, issue: 75}`. Its `targetVersion` follows the exact
-distribution version, currently `0.5.0-rc.3`. Both the admission script and the
+candidate version, currently `0.5.0-rc.4`. Both the admission script and the
 signed distribution validator enforce that exact boundary. Missing/unknown
 scopes, a changed target version, private fields or a fabricated Cloud pass are
 refused. The deferral is shipped in the checksum-covered readiness attachment.
@@ -68,8 +71,8 @@ Rust, security, interoperability and **both native Vaultwarden/ESO packaged
 checks** remain mandatory through `release_gates.py`. Public artifact signatures,
 checksums, provenance and post-publication verification remain unchanged.
 The scope decision itself changes no endpoints, credentials or deployment.
-The published maintenance fixes are described below. Any later runtime change
-requires fresh exact-head qualification and an explicitly authorized new release.
+The candidate retains the earlier maintenance fixes described below. Runtime
+changes require fresh exact-head qualification and an authorized new release.
 
 ## What the distribution includes
 
@@ -108,8 +111,8 @@ checksum-pinned upstream SPDX 2.3 schema.
 
 ## Locked dependencies and static analysis
 
-The CI run for this scope change also found four newly published rustls
-advisories. `Cargo.lock` now selects **rustls 0.23.46** for
+Earlier release-scope maintenance addressed four rustls advisories, retained
+in this candidate. `Cargo.lock` selects **rustls 0.23.46** for
 [RUSTSEC-2026-0346](https://rustsec.org/advisories/RUSTSEC-2026-0346),
 [RUSTSEC-2026-0347](https://rustsec.org/advisories/RUSTSEC-2026-0347.html),
 [RUSTSEC-2026-0348](https://rustsec.org/advisories/RUSTSEC-2026-0348.html) and
@@ -157,8 +160,8 @@ Inspect the checked-out source metadata without publishing. These commands
 validate metadata; they do not verify the published bytes or imply a new release:
 
 ```bash
-bash scripts/verify-release-version.sh v0.5.0-rc.3
-python3 scripts/stable_readiness.py --tag v0.5.0-rc.3
+bash scripts/verify-release-version.sh v0.5.0-rc.4
+python3 scripts/stable_readiness.py --tag v0.5.0-rc.4
 ```
 
 The prerelease admission does not claim completed stable qualification. The
@@ -169,9 +172,9 @@ does not qualify `v0.5.0`.
 
 ## Qualify a new Vaultwarden-scoped release
 
-Keep the published `v0.5.0-rc.3` tag and artifacts unchanged. For a new release,
-update version metadata deliberately and pass the exact-head source,
-interoperability and both native packaged checks before creating its new tag.
+Keep the published `v0.5.0-rc.3` tag and artifacts unchanged. For the prepared
+`v0.5.0-rc.4` candidate, pass the exact-head source, interoperability and both
+native packaged checks before creating the new tag.
 Stable `v0.5.0` publication remains a separate maintainer decision. Cloud
 acceptance stays deferred for the Vaultwarden-only scope.
 
