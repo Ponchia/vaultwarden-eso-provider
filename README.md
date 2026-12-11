@@ -38,6 +38,14 @@ included in those immutable artifacts. See [published artifacts versus current
 source](docs/stable-readiness.md#published-artifacts-and-current-source) for the
 exact release evidence and remaining stable-release gates.
 
+**Candidate advisory status (11 December 2026):** the published `v0.5.0-rc.3`
+contains dependency versions covered by `serde_json` and `url` advisories.
+The current source patches are **not in those published artifacts**; a clean
+source audit does not requalify them. See the [affected versions and evidence
+limits][candidate-advisories] before evaluating this candidate.
+
+[candidate-advisories]: docs/stable-readiness.md#published-candidate-dependency-advisories
+
 **The previous stable `v0.4.0` has a known Argon2 salt-preprocessing defect.**
 Do not weaken an account's KDF to work around it or use it to roll back an
 Argon2 account. Review the prerelease's upgrade and rollback instructions

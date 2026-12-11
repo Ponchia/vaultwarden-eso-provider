@@ -35,6 +35,13 @@ Current documentation follows `main`, which can include changes absent from
 that candidate. Start with the [release status and exact artifact evidence](stable-readiness.md#published-artifacts-and-current-source),
 then follow the [quickstart](quickstart.md) for the explicitly pinned candidate.
 
+The published candidate also contains dependency versions covered by the
+[11 December 2026 RustSec advisory inventory][candidate-advisories]. The source
+patches are **not in its published artifacts**. A clean source audit does not
+requalify those bytes; the linked record explains the evidence limits.
+
+[candidate-advisories]: stable-readiness.md#published-candidate-dependency-advisories
+
 The previous stable `v0.4.0` has a known **Argon2 salt-preprocessing defect**.
 Do not weaken the account's KDF to work around it or roll an Argon2 account
 back to that release. Review the [upgrade notes](release-notes.md) before

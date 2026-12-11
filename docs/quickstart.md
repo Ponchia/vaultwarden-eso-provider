@@ -17,6 +17,13 @@ qualification covers Vaultwarden; Bitwarden Cloud remains unverified. Stable
 `0.5.0` is unpublished, and the previous stable `0.4.0` has a known Argon2 defect.
 See [release status](stable-readiness.md#published-artifacts-and-current-source).
 
+The pinned candidate contains dependency versions covered by the
+[11 December 2026 advisory inventory][candidate-advisories]. Current source
+patches are **absent from its published artifacts**. This walkthrough remains
+scoped to a dedicated account and a test cluster.
+
+[candidate-advisories]: stable-readiness.md#published-candidate-dependency-advisories
+
 [release]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.3
 
 ## 1. Prepare a dedicated account and cluster

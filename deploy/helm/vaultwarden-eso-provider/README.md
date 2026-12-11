@@ -1,5 +1,7 @@
 # Vaultwarden ESO Provider Helm chart
 
+<!-- markdownlint-configure-file {"MD013": {"tables": false}} -->
+
 Sync selected personal Vaultwarden or Bitwarden Password Manager item fields
 into Kubernetes Secrets with [External Secrets Operator (ESO)](https://external-secrets.io/).
 The provider authenticates, unlocks and decrypts vault items, then serves ESO
@@ -26,6 +28,14 @@ salt-preprocessing defect; keep account KDF settings intact and review the
 Source changes on `main` do not alter published chart or image artifacts.
 See [release evidence](https://ponchia.github.io/vaultwarden-eso-provider/stable-readiness/)
 before choosing a version.
+
+**Candidate advisory status (11 December 2026):** the published `v0.5.0-rc.3`
+contains dependency versions covered by `serde_json` and `url` advisories.
+Source patches are absent from the published images and binaries; a clean
+source audit does not requalify them. Review the [affected versions and evidence
+limits][candidate-advisories] before evaluating this candidate.
+
+[candidate-advisories]: https://ponchia.github.io/vaultwarden-eso-provider/stable-readiness/#published-candidate-dependency-advisories
 
 ## Install
 

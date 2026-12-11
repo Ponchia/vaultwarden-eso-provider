@@ -12,6 +12,11 @@ before release so generated notes land in the right category.
 
 Stable publication remains a separate release decision.
 
+- Patch the source dependency inventory to `serde_json` 1.0.157 and `url` 2.5.9
+  for RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659 and
+  RUSTSEC-2026-0592; regenerate runtime notices. These fixes are absent from
+  the published `v0.5.0-rc.3` artifacts and require a subsequent qualified release.
+
 - Publish documentation with a complete Vaultwarden first-secret quickstart,
   integration FAQ, searchable guides and explicit published-artifact boundaries.
 - Include a README, license and Artifact Hub discovery metadata in the chart
