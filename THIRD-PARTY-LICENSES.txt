@@ -11,7 +11,7 @@ Used by:
 - ctutils 0.4.5
 - secrecy 0.10.3
 - utf8_iter 1.0.4
-- zeroize 1.9.1
+- zeroize 1.9.2
 
 
                                  Apache License
@@ -707,9 +707,9 @@ Used by:
 ================================================================================
 Apache License 2.0 (Apache-2.0)
 Used by:
-- clap 4.6.7
-- clap_builder 4.6.7
-- clap_derive 4.6.7
+- clap 4.6.10
+- clap_builder 4.6.10
+- clap_derive 4.6.9
 - clap_lex 1.1.1
 
                                  Apache License
@@ -1761,7 +1761,7 @@ limitations under the License.
 ================================================================================
 Apache License 2.0 (Apache-2.0)
 Used by:
-- http 1.5.0
+- http 1.6.0
 
                               Apache License
                         Version 2.0, January 2004
@@ -2849,7 +2849,7 @@ Used by:
 - inout 0.2.5
 - password-hash 0.5.0
 - pbkdf2 0.13.0
-- sha2 0.11.1
+- sha2 0.11.3
 
                               Apache License
                         Version 2.0, January 2004
@@ -3667,7 +3667,7 @@ limitations under the License.
 ================================================================================
 Apache License 2.0 (Apache-2.0)
 Used by:
-- anyhow 1.0.104
+- anyhow 1.0.105
 - async-trait 0.1.92
 - itoa 1.0.18
 - libc 0.2.191
@@ -3682,7 +3682,7 @@ Used by:
 - serde_path_to_error 0.1.20
 - serde_urlencoded 0.7.1
 - syn 2.0.119
-- syn 3.0.9
+- syn 3.0.10
 - sync_wrapper 1.0.2
 - thiserror-impl 2.0.21
 - thiserror 2.0.21
