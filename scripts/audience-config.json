@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "site": "vaultwarden-eso-provider",
   "origins": [
     "https://ponchia.github.io"
