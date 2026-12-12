@@ -143,8 +143,20 @@ is not a successful validation. Some startup failures cannot be rerun and need
 a new PR commit after the exact pin is admitted.
 
 Update every CodeQL sub-action together (`init`, `analyze`, `upload-sarif`).
-Updating only `init` leaves a mixed-version pipeline. Dependabot groups Actions
-updates to keep those revisions aligned.
+Updating only `init` leaves a mixed-version pipeline. Dependabot groups
+GitHub-owned actions first so a new third-party pin cannot prevent a CodeQL
+update from starting. The separate third-party group still needs review
+against the selected-actions list. Both groups use the same required checks.
+
+When reviewing a workflow update, check the runs for the exact head as well
+as the individual jobs. A workflow with `startup_failure` can have no jobs.
+Set `pr` to the pull request number and run these checks from the repository.
+
+```bash
+head_sha=$(gh pr view "$pr" --json headRefOid --jq .headRefOid)
+gh run list --commit "$head_sha" --event pull_request --json name,status,conclusion,url
+gh pr checks "$pr" --required
+```
 
 ## Dependabot Policy
 

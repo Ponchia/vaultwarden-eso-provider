@@ -62,7 +62,11 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     groups:
-      actions:
+      # The first matching group wins. Keep CodeQL together and independent
+      # of the manual approval required for new third-party Action SHAs.
+      github-owned:
+        patterns: ["actions/*", "github/*"]
+      third-party:
         patterns: ["*"]
     schedule:
       interval: weekly
