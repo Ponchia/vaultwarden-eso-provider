@@ -33,7 +33,7 @@ jobs:
         uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
+        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2
         with:
           tool: cargo-llvm-cov@0.8.6
 
@@ -83,7 +83,7 @@ jobs:
         run: |
           "${RUNNER_TEMP}/cargo-about" generate --locked --fail --config about.toml --manifest-path crates/vaultwarden-eso-provider/Cargo.toml --output-file "${RUNNER_TEMP}/THIRD-PARTY-LICENSES.txt" scripts/licenses.hbs
           test -s "${RUNNER_TEMP}/THIRD-PARTY-LICENSES.txt"
-          cmp THIRD-PARTY-LICENSES.txt "${RUNNER_TEMP}/THIRD-PARTY-LICENSES.txt"
+      # Keep the generated file available for review when the lock changed.
       - name: Retain generated notices
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -91,6 +91,12 @@ jobs:
           path: ${{ runner.temp }}/THIRD-PARTY-LICENSES.txt
           if-no-files-found: error
           retention-days: 14
+      - name: Verify checked-in notices
+        run: |
+          if ! cmp THIRD-PARTY-LICENSES.txt "${RUNNER_TEMP}/THIRD-PARTY-LICENSES.txt"; then
+            echo "::error file=THIRD-PARTY-LICENSES.txt::Review the runtime-license-notices artifact for this run against Cargo.lock. See CONTRIBUTING.md."
+            exit 1
+          fi
 
   helm:
     name: Helm
@@ -221,7 +227,7 @@ jobs:
         run: cargo install cargo-deny --version 0.19.5 --locked
 
       - name: Install whole-lock vulnerability auditor
-        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
+        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2
         with:
           tool: cargo-audit@0.22.2
       - name: Audit every locked dependency including inactive optional entries

@@ -70,6 +70,17 @@ cargo generate-lockfile
 cargo tree
 ```
 
+### Updating license notices
+
+When a dependency changes, check the **License notices** job for the exact
+candidate commit. If the comparison fails, download the
+`runtime-license-notices` artifact from that run into an empty directory.
+Compare its `THIRD-PARTY-LICENSES.txt` with the tracked copy and review every
+change against `Cargo.lock` and the affected licenses. For a local rebuild,
+use the checksum-pinned generator and command in
+[the CI workflow](.github/workflows/ci.yml). Update the tracked copy only
+after review, then run CI again. A different lockfile needs fresh output.
+
 ## Pull Requests
 
 Pull requests should explain:
