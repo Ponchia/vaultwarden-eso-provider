@@ -30,10 +30,10 @@ jobs:
           components: clippy, rustfmt
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926 # v2
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2
         with:
           tool: cargo-llvm-cov@0.8.6
 
@@ -219,7 +219,7 @@ jobs:
           toolchain: 1.98.1
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926 # v2
         with:
           prefix-key: security-cargo-deny
 
@@ -227,7 +227,7 @@ jobs:
         run: cargo install cargo-deny --version 0.19.5 --locked
 
       - name: Install whole-lock vulnerability auditor
-        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2
         with:
           tool: cargo-audit@0.22.2
       - name: Audit every locked dependency including inactive optional entries
