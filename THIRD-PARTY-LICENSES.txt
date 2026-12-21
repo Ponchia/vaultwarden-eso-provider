@@ -4457,7 +4457,7 @@ third-party/chromium/LICENSE.
 ================================================================================
 MIT License (MIT)
 Used by:
-- mio 1.2.4
+- mio 1.2.6
 
 Copyright (c) 2014 Carl Lerche and other MIO contributors
 
@@ -4680,12 +4680,12 @@ SOFTWARE.
 ================================================================================
 MIT License (MIT)
 Used by:
-- tracing-attributes 0.1.31
+- tracing-attributes 0.1.32
 - tracing-core 0.1.36
 - tracing-log 0.2.0
 - tracing-serde 0.2.0
-- tracing-subscriber 0.3.23
-- tracing 0.1.44
+- tracing-subscriber 0.3.24
+- tracing 0.1.45
 
 Copyright (c) 2019 Tokio Contributors
 
@@ -4994,7 +4994,7 @@ SOFTWARE.
 MIT License (MIT)
 Used by:
 - tokio-util 0.7.20
-- tokio 1.54.1
+- tokio 1.55.0
 
 MIT License
 
