@@ -1,9 +1,9 @@
 # Failure and recovery
 
-These procedures describe `0.5.0`. Scoped authentication, bounded stale cache
-and the corrected missing-property status are included;
-`v0.4.0` does not include them. Check the deployed image before applying a
-procedure. Never paste credentials, item IDs or resolved values into issues.
+These procedures describe `0.5.0` and later. Scoped authentication, bounded
+stale cache and the corrected missing-property status are included; `v0.4.0`
+does not include them. Check the deployed image before applying a procedure.
+Never paste credentials, item IDs or resolved values into issues.
 
 ## Missing values and deletion
 

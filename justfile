@@ -123,4 +123,4 @@ live-smoke:
 
 # Inspect the stable gate without publishing or reading any credentials.
 stable-readiness:
-  python3 scripts/stable_readiness.py --tag v0.5.0 --status
+  python3 scripts/stable_readiness.py --tag v0.6.0 --status

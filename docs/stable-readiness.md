@@ -1,4 +1,8 @@
-# Stable 0.5.0 release evidence
+# Stable release evidence
+
+The source is prepared for stable `v0.6.0`, which is **not published** until its
+release workflow succeeds. The maintainer authorized that publication on
+23 December 2026. The records below cover earlier releases and do not qualify it.
 
 Stable [`v0.5.0`](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0)
 was published on 23 December 2026 with a **Vaultwarden-only release scope**. Its
@@ -87,7 +91,7 @@ existing tags and downloads remain immutable.
 
 `release-readiness.json` schema 2 declares `releaseScope: vaultwarden-only`
 and `cloud: {status: deferred, issue: 75}`. Its `targetVersion` follows the exact
-distribution version, currently `0.5.0`. Both the admission script and the
+distribution version, currently `0.6.0`. Both the admission script and the
 signed distribution validator enforce that exact boundary. Missing/unknown
 scopes, a changed target version, private fields or a fabricated Cloud pass are
 refused. The deferral is shipped in the checksum-covered readiness attachment.
@@ -186,15 +190,15 @@ Inspect the checked-out source metadata without publishing. These commands
 validate metadata; they do not verify the published bytes or imply a new release:
 
 ```bash
-bash scripts/verify-release-version.sh v0.5.0
-python3 scripts/stable_readiness.py --tag v0.5.0
+bash scripts/verify-release-version.sh v0.6.0
+python3 scripts/stable_readiness.py --tag v0.6.0
 ```
 
 This admission does not claim completed stable qualification. The signed
 distribution validator still requires the exact target version and
 Vaultwarden-only scope with Cloud deferred. Promoting to stable requires matching
 stable version metadata and fresh exact-commit evidence; a prerelease record
-does not qualify `v0.5.0`.
+does not qualify a stable version.
 
 ## Qualify a new Vaultwarden-scoped release
 
