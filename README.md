@@ -9,7 +9,7 @@ A Rust [External Secrets Operator](https://external-secrets.io/) webhook provide
 for **Vaultwarden and Bitwarden Password Manager vault items**. It reads and
 decrypts selected item fields; ESO creates and refreshes Kubernetes Secrets.
 
-**[Documentation](https://ponchia.github.io/vaultwarden-eso-provider/)** ·
+**[Documentation](https://docs.zeno.observer/vaultwarden-eso-provider/)** ·
 **[Quickstart: your first Kubernetes Secret](docs/quickstart.md)** ·
 [Compatibility](docs/compatibility.md) · [FAQ](docs/faq.md)
 

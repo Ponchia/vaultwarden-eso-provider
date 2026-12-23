@@ -41,8 +41,8 @@ class AudienceBoundaryTests(unittest.TestCase):
 
     def test_cross_origin_and_unreviewed_fields_are_rejected(self):
         for change in [
-            {"origins": ["http://ponchia.github.io"]},
-            {"origins": ["https://ponchia.github.io", "https://example.com"]},
+            {"origins": ["http://docs.zeno.observer"]},
+            {"origins": ["https://docs.zeno.observer", "https://example.com"]},
             {"site": "bronto-ui"},
             {"enabled": "true"},
             {"userId": "not-permitted"},

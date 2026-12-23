@@ -8,7 +8,7 @@ The provider authenticates, unlocks and decrypts vault items, then serves ESO
 through its webhook API. ESO creates and refreshes the Kubernetes Secrets.
 The provider does not require the `bw` CLI at runtime.
 
-**[Start with the first-secret quickstart](https://ponchia.github.io/vaultwarden-eso-provider/quickstart/)**
+**[Start with the first-secret quickstart](https://docs.zeno.observer/vaultwarden-eso-provider/quickstart/)**
 for a complete installation, a namespace-local `SecretStore`, an
 `ExternalSecret` and checks that confirm synchronization without printing
 the secret value.
@@ -27,9 +27,9 @@ Manager integration; Bitwarden Secrets Manager is a separate product.
 
 Stable `0.5.0` is unpublished. The previous stable `0.4.0` has a known Argon2
 salt-preprocessing defect; keep account KDF settings intact and review the
-[upgrade notes](https://ponchia.github.io/vaultwarden-eso-provider/release-notes/).
+[upgrade notes](https://docs.zeno.observer/vaultwarden-eso-provider/release-notes/).
 Source changes on `main` do not alter published chart or image artifacts.
-See [release evidence](https://ponchia.github.io/vaultwarden-eso-provider/stable-readiness/)
+See [release evidence](https://docs.zeno.observer/vaultwarden-eso-provider/stable-readiness/)
 before choosing a version.
 
 **Earlier candidate advisory status (11 December 2026):** the published
@@ -40,9 +40,9 @@ not qualify new published bytes. Review the [affected versions and evidence
 limits][candidate-advisories] before selecting a candidate.
 
 [releases]: https://github.com/Ponchia/vaultwarden-eso-provider/releases
-[verification]: https://ponchia.github.io/vaultwarden-eso-provider/release-verification/
-[qualification]: https://ponchia.github.io/vaultwarden-eso-provider/release-qualification/
-[candidate-advisories]: https://ponchia.github.io/vaultwarden-eso-provider/stable-readiness/#published-candidate-dependency-advisories
+[verification]: https://docs.zeno.observer/vaultwarden-eso-provider/release-verification/
+[qualification]: https://docs.zeno.observer/vaultwarden-eso-provider/release-qualification/
+[candidate-advisories]: https://docs.zeno.observer/vaultwarden-eso-provider/stable-readiness/#published-candidate-dependency-advisories
 
 ## Install
 
@@ -86,7 +86,7 @@ the vault credentials with the workload namespace.
 ## Common configuration
 
 See [values.yaml](values.yaml) for all settings and the
-[installation reference](https://ponchia.github.io/vaultwarden-eso-provider/install/eso-webhook/)
+[installation reference](https://docs.zeno.observer/vaultwarden-eso-provider/install/eso-webhook/)
 for examples.
 
 | Value | Purpose and default |
@@ -115,13 +115,13 @@ reviewed network restrictions, or a TLS/mTLS gateway or service mesh. Keep the
 provider Service private. The provider needs no Kubernetes API RBAC and does
 not restart consumer workloads.
 
-Read the [threat model](https://ponchia.github.io/vaultwarden-eso-provider/threat-model/)
-and [operations runbook](https://ponchia.github.io/vaultwarden-eso-provider/operations/failure-and-recovery/)
+Read the [threat model](https://docs.zeno.observer/vaultwarden-eso-provider/threat-model/)
+and [operations runbook](https://docs.zeno.observer/vaultwarden-eso-provider/operations/failure-and-recovery/)
 for the trust model, failed refreshes and credential rotation.
 
 ## Project links
 
-- [Documentation](https://ponchia.github.io/vaultwarden-eso-provider/)
+- [Documentation](https://docs.zeno.observer/vaultwarden-eso-provider/)
 - [Source and contributions](https://github.com/Ponchia/vaultwarden-eso-provider)
 - [Issues and support](https://github.com/Ponchia/vaultwarden-eso-provider/issues)
 - [Security reporting](https://github.com/Ponchia/vaultwarden-eso-provider/blob/main/SECURITY.md)
