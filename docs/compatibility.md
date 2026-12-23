@@ -4,19 +4,23 @@ This project targets the Bitwarden Password Manager vault protocol. The
 primary target is **Vaultwarden** (and self-hosted Bitwarden Password Manager
 exposed through a single origin); **Bitwarden Cloud Password Manager** has an
 implemented split-endpoint mode, but live Cloud acceptance is deferred and
-unverified. The published `v0.5.0-rc.4` prerelease retains the
+unverified. The published stable `v0.5.0` has a
 **Vaultwarden-only release scope**. Its own [artifact qualification](stable-readiness.md#published-artifacts-and-current-source)
-is recorded separately from earlier rc.3 evidence. Neither a stable version
+is recorded separately from the release candidates. Neither a stable version
 label nor shared protocol code certifies other backends.
 Bitwarden Secrets
 Manager (`bws`) is not in scope and is not available in Vaultwarden in any case.
 
 ## Release qualification
 
+`v0.5.0` is qualified against Vaultwarden 1.38.0 and ESO 2.12.0 on native AMD64
+and ARM64. **Vaultwarden 1.38 needs provider `v0.5.0` or later:** it returns
+`fields: null` for items without custom fields, which earlier providers reject.
+
 `v0.5.0-rc.1` contains the corrected Argon2 salt preprocessing and independent
-regression vectors. Both native AMD64 and ARM64 candidate packages are exercised
-against Vaultwarden 1.37.4 and ESO 2.12.0, including mounted credentials,
-private-CA TLS, source rotation, deletion, restart and rollback.
+regression vectors. Both native AMD64 and ARM64 candidate packages were exercised
+against Vaultwarden 1.37.4 and ESO 2.12.0 for that candidate, including mounted
+credentials, private-CA TLS, source rotation, deletion, restart and rollback.
 
 Published artifacts are tested separately: the workflow downloads their exact
 signed chart and digest-pinned image, verifies provenance against the tag's
@@ -26,8 +30,8 @@ its artifact record, rather than a source-tree pass, establish that evidence.
 **Bitwarden Cloud US/EU is not currently requalified.** The older Cloud smoke
 below is historical and is not proof of current unlock compatibility. #75 stays
 open as deferred follow-up until a dedicated private-account check succeeds;
-it does not block a Vaultwarden-only release. Neither the prerelease nor a
-Vaultwarden-scoped stable release may be represented as Cloud-qualified.
+it does not block a Vaultwarden-only release. A Vaultwarden-scoped release may
+not be represented as Cloud-qualified.
 Independent review and defined soak testing remain separate work (#76).
 
 The previous stable `v0.4.0` has a known Argon2 salt-preprocessing defect and

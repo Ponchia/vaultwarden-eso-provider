@@ -17,8 +17,8 @@ compatibility/security claim that needs to be tied to an exact artifact.
 For the pre-`v1.0.0` line, use a minor version bump for breaking runtime or
 chart-default changes. Use a patch version only for compatible fixes and
 documentation or packaging corrections. `v0.4.0` is the previous stable release.
-`v0.5.0` is the prepared stable source; `v0.5.0-rc.4` remains the latest
-published prerelease until the stable release succeeds. The `0.5.0`
+`v0.5.0` is the current stable release; preserve its immutable tag and
+artifacts when preparing a later version. The `0.5.0`
 release line is scoped to **Vaultwarden only**; Cloud acceptance is deferred
 in #75 and is not a blocker. Never call a tag published until its workflow
 succeeds.
