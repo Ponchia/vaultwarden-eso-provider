@@ -25,7 +25,7 @@ use bweso_bitwarden::{
 };
 use bweso_core::{require_non_empty, RemoteRef, SecretDocument};
 use clap::Parser;
-use http::{header, HeaderMap, Request, StatusCode};
+use http::{header, HeaderMap, Method, Request, StatusCode};
 use serde::{Deserialize, Serialize};
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
@@ -863,7 +863,7 @@ async fn record_http_metrics(
     request: Request<Body>,
     next: Next,
 ) -> Response {
-    let method = request.method().as_str().to_string();
+    let method = metric_method(request.method());
     let route = matched_path
         .as_ref()
         .map_or("unmatched", MatchedPath::as_str)
@@ -874,9 +874,26 @@ async fn record_http_metrics(
 
     state
         .metrics
-        .record_http_request(&method, &route, status, started.elapsed());
+        .record_http_request(method, &route, status, started.elapsed());
 
     response
+}
+
+/// Callers choose the method before authentication, and HTTP allows any token.
+/// Group unknown ones so they cannot grow the metrics registry without limit.
+fn metric_method(method: &Method) -> &'static str {
+    match *method {
+        Method::GET => "GET",
+        Method::HEAD => "HEAD",
+        Method::POST => "POST",
+        Method::PUT => "PUT",
+        Method::DELETE => "DELETE",
+        Method::PATCH => "PATCH",
+        Method::OPTIONS => "OPTIONS",
+        Method::CONNECT => "CONNECT",
+        Method::TRACE => "TRACE",
+        _ => "other",
+    }
 }
 
 async fn resolve(
@@ -2569,6 +2586,33 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
         assert!(body.contains("bweso_cache_last_success_age_seconds 5"));
         assert!(!body.contains("app/database"));
         assert!(!body.contains("DATABASE_URL"));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn invented_http_methods_share_one_metric_series() -> TestResult {
+        let app = test_app(Arc::new(StaticProvider));
+        for method in ["INVENTED-1", "INVENTED-2"] {
+            app.clone()
+                .oneshot(
+                    Request::builder()
+                        .method(method)
+                        .uri("/not-a-route")
+                        .body(Body::empty())?,
+                )
+                .await?;
+        }
+
+        let response = app
+            .oneshot(Request::builder().uri("/metrics").body(Body::empty())?)
+            .await?;
+        let body = to_bytes(response.into_body(), usize::MAX).await?;
+        let body = std::str::from_utf8(&body)?;
+
+        assert!(!body.contains("INVENTED"));
+        assert!(body.contains(
+            "bweso_http_requests_total{method=\"other\",route=\"unmatched\",status=\"404\"} 2"
+        ));
         Ok(())
     }
 
