@@ -34,6 +34,11 @@ jobs:
           SIGNUPS_VERIFY: "false"
           WEB_VAULT_ENABLED: "false"
           I_REALLY_WANT_VOLATILE_STORAGE: "true"
+          # The fixture's one-second cache signs in every few seconds. Without this,
+          # Vaultwarden refuses sign-ins after ten and ESO's retries outlast the
+          # checks. This changes only the disposable server.
+          LOGIN_RATELIMIT_MAX_BURST: "1000"
+          UNAUTHENTICATED_RATELIMIT_MAX_BURST: "1000"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
