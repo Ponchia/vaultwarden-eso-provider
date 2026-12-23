@@ -18,12 +18,15 @@ use tokio::sync::{Mutex, RwLock, Semaphore};
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::{
-    AuthenticatedSymmetricKey, BitwardenAuth, BitwardenClientError, BitwardenEndpoint,
-    BitwardenEndpoints, BitwardenProvider, BitwardenSelector, DecryptedCipher, EncryptedCipher,
-    KdfConfig, MasterPasswordUnlockData,
+    BitwardenAuth, BitwardenClientError, BitwardenEndpoint, BitwardenEndpoints, BitwardenProvider,
+    BitwardenSelector, DecryptedCipher, EncryptedCipher, KdfConfig, MasterPasswordUnlockData,
+    SymmetricKey,
 };
 
-const BITWARDEN_CLIENT_VERSION: &str = "2025.12.0";
+// Vaultwarden 1.38 refuses V2 accounts to clients older than 2026.10.1, or
+// 2026.10.2 for desktop device types. Raise this only with support for the
+// formats that the named client version understands.
+const BITWARDEN_CLIENT_VERSION: &str = "2026.10.2";
 const DEFAULT_DEVICE_TYPE_SERVER: u8 = 22;
 const DEFAULT_CACHE_TTL: Duration = Duration::from_secs(60);
 const DEFAULT_CACHE_REFRESH_RETRY_INTERVAL: Duration = Duration::from_secs(15);
@@ -350,7 +353,7 @@ impl BitwardenApiClient {
 
     fn resolve_synced_cipher(
         sync: &SyncResponse,
-        user_key: &AuthenticatedSymmetricKey,
+        user_key: &SymmetricKey,
         key: &str,
     ) -> Result<DecryptedCipher, BitwardenClientError> {
         match CipherLookup::from_key(key)? {
@@ -361,7 +364,7 @@ impl BitwardenApiClient {
 
     fn resolve_synced_cipher_by_id(
         sync: &SyncResponse,
-        user_key: &AuthenticatedSymmetricKey,
+        user_key: &SymmetricKey,
         id: &str,
     ) -> Result<DecryptedCipher, BitwardenClientError> {
         let cipher = Self::find_cipher_by_id(sync, id)?;
@@ -383,7 +386,7 @@ impl BitwardenApiClient {
 
     fn resolve_synced_cipher_by_name(
         sync: &SyncResponse,
-        user_key: &AuthenticatedSymmetricKey,
+        user_key: &SymmetricKey,
         name: &str,
     ) -> Result<DecryptedCipher, BitwardenClientError> {
         let mut name_match = None;
@@ -770,7 +773,7 @@ pub struct BitwardenSession {
     /// Token type returned by the server.
     pub token_type: String,
     /// Locally unlocked user key.
-    pub user_key: AuthenticatedSymmetricKey,
+    pub user_key: SymmetricKey,
 }
 
 /// Minimal sync response fields needed by the provider.
@@ -1469,7 +1472,7 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
 
     #[test]
     fn name_lookup_rejects_ambiguous_cipher_names() -> TestResult {
-        let user_key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let user_key = SymmetricKey::from_base64(KEY_B64)?;
         let first = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         let mut second = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         second.id = "cipher-login-copy".to_string();
@@ -1492,7 +1495,7 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
 
     #[test]
     fn explicit_name_lookup_rejects_ambiguous_cipher_names() -> TestResult {
-        let user_key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let user_key = SymmetricKey::from_base64(KEY_B64)?;
         let first = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         let mut second = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         second.id = "cipher-login-copy".to_string();
@@ -1515,7 +1518,7 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
 
     #[test]
     fn name_lookup_reports_unsupported_shared_item() -> TestResult {
-        let user_key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let user_key = SymmetricKey::from_base64(KEY_B64)?;
         let mut cipher = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         cipher.organization_id = Some("organization-id".to_string());
         let sync = SyncResponse {
@@ -1537,7 +1540,7 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
 
     #[test]
     fn name_lookup_rejects_undecryptable_cipher_names() -> TestResult {
-        let user_key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let user_key = SymmetricKey::from_base64(KEY_B64)?;
         let mut broken = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         broken.id = "broken-cipher".to_string();
         broken.name = Some("2.invalid".to_string());
@@ -2149,7 +2152,7 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
             access_token: "fake-access-token".to_string().into(),
             expires_in,
             token_type: "Bearer".to_string(),
-            user_key: AuthenticatedSymmetricKey::from_base64(KEY_B64)?,
+            user_key: SymmetricKey::from_base64(KEY_B64)?,
         })
     }
     #[test]
@@ -2169,7 +2172,7 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
         let with_fields: serde_json::Value = serde_json::from_str(LOGIN_CIPHER_JSON)?;
         let sync: SyncResponse =
             serde_json::from_value(json!({"ciphers": [without_fields, with_fields]}))?;
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
 
         let plain = BitwardenApiClient::resolve_synced_cipher(&sync, &key, "id:without-fields")?;
         assert_eq!(plain.extract_property("username")?, "app");
@@ -2192,7 +2195,7 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
             BitwardenApiClient::find_cipher_by_id(&sync, "cipher-login"),
             Err(BitwardenApiError::CipherNotFound)
         ));
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         assert!(matches!(
             BitwardenApiClient::resolve_synced_cipher_by_name(&sync, &key, "app/database"),
             Err(BitwardenClientError::Api(BitwardenApiError::CipherNotFound))
@@ -2205,7 +2208,7 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
         let mut item: serde_json::Value = serde_json::from_str(LOGIN_CIPHER_JSON)?;
         item["name"] = json!("corrupted-encrypted-name");
         let sync: SyncResponse = serde_json::from_value(json!({"ciphers": [item]}))?;
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         assert!(matches!(
             BitwardenApiClient::resolve_synced_cipher_by_name(&sync, &key, "app/database"),
             Err(BitwardenClientError::Cipher(_))

@@ -26,9 +26,11 @@ import urllib.request
 import uuid
 
 from argon2.low_level import Type, hash_secret_raw
-from cryptography.hazmat.primitives import padding, serialization
+from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+import bitwarden_v2 as v2
+from bitwarden_v2 import b64, encrypt_v1 as encrypt
 
 
 class SmokeFailure(RuntimeError):
@@ -40,25 +42,9 @@ def require(condition: bool, message: str) -> None:
         raise SmokeFailure(message)
 
 
-def b64(value: bytes) -> str:
-    return base64.b64encode(value).decode("ascii")
-
-
-def encrypt(key: bytes, value: bytes | str) -> str:
-    """Independent fixture encryption for Bitwarden type-2 encrypted strings."""
-    plain = value.encode() if isinstance(value, str) else value
-    iv = secrets.token_bytes(16)
-    padder = padding.PKCS7(128).padder()
-    padded = padder.update(plain) + padder.finalize()
-    encryptor = Cipher(algorithms.AES(key[:32]), modes.CBC(iv)).encryptor()
-    data = encryptor.update(padded) + encryptor.finalize()
-    mac = hmac.digest(key[32:], iv + data, "sha256")
-    return "2." + "|".join(map(b64, (iv, data, mac)))
-
-
 def request(url: str, method: str = "GET", data: Any = None,
             token: str | None = None, form: bool = False) -> tuple[int, Any]:
-    headers = {"Accept": "application/json", "Bitwarden-Client-Version": "2025.12.0"}
+    headers = {"Accept": "application/json", "Bitwarden-Client-Version": "2026.10.2"}
     body = None
     if data is not None:
         body = urllib.parse.urlencode(data).encode() if form else json.dumps(data).encode()
@@ -183,7 +169,8 @@ class EsoFixture:
 
 def account_fixture(base: str, binary: Path, kdf_name: str,
                     kubeconfig: Path | None, gateway: str | None,
-                    provider_factory: Callable[..., Any] | None = None) -> None:
+                    provider_factory: Callable[..., Any] | None = None,
+                    encryption: int = 1) -> None:
     password = secrets.token_urlsafe(36)
     email = f"bweso-{uuid.uuid4().hex}@example.test"
     kdf = {"kdf": 0, "kdfIterations": 600_000} if kdf_name == "pbkdf2" else {
@@ -193,17 +180,45 @@ def account_fixture(base: str, binary: Path, kdf_name: str,
             3, 64 * 1024, 4, 32, Type.ID, version=19))
     wrapping = hmac.digest(master, b"enc\x01", "sha256") + hmac.digest(master, b"mac\x01", "sha256")
     authentication_hash = b64(hashlib.pbkdf2_hmac("sha256", master, password.encode(), 1))
-    user_key, item_key = secrets.token_bytes(64), secrets.token_bytes(64)
+    item_key = secrets.token_bytes(64)
+    if encryption == 2:
+        user_key = v2.Key()
+        wrapped_user_key = encrypt(wrapping, user_key.padded())
+        wrap_by_user = user_key.wrap
+    else:
+        user_key = secrets.token_bytes(64)
+        wrapped_user_key = encrypt(wrapping, user_key)
+        wrap_by_user = lambda value: encrypt(user_key, value)
     asymmetric = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     public = asymmetric.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
     private = asymmetric.private_bytes(serialization.Encoding.DER, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
     verification = success(base + "/identity/accounts/register/send-verification-email", "POST",
                            {"email": email, "name": "Disposable interoperability test"})
     require(isinstance(verification, str), "disposable backend must return registration verification without SMTP")
+    if encryption == 2:
+        # The provider needs only the symmetric keys. The server stores the
+        # signed account state for other clients without verifying it, so this
+        # fixture sends placeholders there.
+        parameters = {"kdfType": kdf["kdf"], "iterations": kdf["kdfIterations"],
+                      "memory": kdf.get("kdfMemory"), "parallelism": kdf.get("kdfParallelism")}
+        wrapped_private_key = "7." + b64(user_key.message("application/octet-stream", private))
+        registration = {
+            "masterPasswordAuthentication": {"kdf": parameters, "salt": email,
+                "masterPasswordAuthenticationHash": authentication_hash},
+            "masterPasswordUnlock": {"kdf": parameters, "salt": email,
+                "masterKeyWrappedUserKey": wrapped_user_key, "containedKeyId": user_key.id.hex()},
+            "accountKeys": {
+                "userKeyEncryptedAccountPrivateKey": wrapped_private_key, "accountPublicKey": b64(public),
+                "publicKeyEncryptionKeyPair": {"wrappedPrivateKey": wrapped_private_key,
+                    "publicKey": b64(public), "signedPublicKey": b64(b"placeholder")},
+                "signatureKeyPair": {"signatureAlgorithm": "ed25519",
+                    "wrappedSigningKey": user_key.text("placeholder"), "verifyingKey": b64(b"placeholder")},
+                "securityState": {"securityState": b64(b"placeholder"), "securityVersion": 2}}}
+    else:
+        registration = {**kdf, "masterPasswordHash": authentication_hash, "key": wrapped_user_key,
+            "keys": {"publicKey": b64(public), "encryptedPrivateKey": encrypt(user_key, private)}}
     success(base + "/identity/accounts/register/finish", "POST", {
-        "email": email, "emailVerificationToken": verification, **kdf,
-        "masterPasswordHash": authentication_hash, "key": encrypt(wrapping, user_key),
-        "keys": {"publicKey": b64(public), "encryptedPrivateKey": encrypt(user_key, private)}})
+        "email": email, "emailVerificationToken": verification, **registration})
     login = success(base + "/identity/connect/token", "POST", {
         "grant_type": "password", "scope": "api offline_access", "client_id": "cli",
         "username": email, "password": authentication_hash,
@@ -215,10 +230,21 @@ def account_fixture(base: str, binary: Path, kdf_name: str,
     value = secrets.token_urlsafe(28)
     note = "independent fixture\nmultiline: café 🌱"
     item_name = "bweso-fixture-" + uuid.uuid4().hex
-    cipher = {"type": 1, "encryptedFor": profile["id"], "name": encrypt(item_key, item_name),
-        "key": encrypt(user_key, item_key), "notes": encrypt(item_key, note),
-        "login": {"username": encrypt(item_key, "fixture-user"), "password": encrypt(item_key, value)},
-        "fields": [{"name": encrypt(item_key, "API_KEY"), "value": encrypt(item_key, "fixture-field"), "type": 1}]}
+
+    def login_item(name: str, item_password: str, fields: dict[str, str]) -> dict[str, Any]:
+        common = {"type": 1, "encryptedFor": profile["id"], "key": wrap_by_user(item_key)}
+        if encryption == 2:
+            content = v2.login(name, "fixture-user", item_password, note, fields)
+            return {**common, "data": v2.seal(lambda key: encrypt(item_key, key.padded()), content)}
+        result = {**common, "name": encrypt(item_key, name), "notes": encrypt(item_key, note),
+            "login": {"username": encrypt(item_key, "fixture-user"), "password": encrypt(item_key, item_password)}}
+        if fields:
+            result["fields"] = [{"name": encrypt(item_key, field), "value": encrypt(item_key, content), "type": 1}
+                                for field, content in fields.items()]
+        return result
+
+    custom_fields = {"API_KEY": "fixture-field"}
+    cipher = login_item(item_name, value, custom_fields)
     item = success(base + "/api/ciphers", "POST", cipher, token)["id"]
     plain_name = "bweso-plain-" + uuid.uuid4().hex
     webhook_token = secrets.token_urlsafe(48)
@@ -278,13 +304,16 @@ def account_fixture(base: str, binary: Path, kdf_name: str,
                         eventually(lambda: eso.values_equal(value), "ESO did not recreate the removed target", 120)
                 # Vaultwarden 1.38 returns `fields: null` for this item. Create it after
                 # the rollback probe: the v0.4.0 baseline cannot read such a vault.
-                plain = {name: part for name, part in cipher.items() if name != "fields"}
-                plain["name"] = encrypt(item_key, plain_name)
+                plain = login_item(plain_name, value, {})
+                if encryption == 2:
+                    # V2 vaults can also hold items encrypted field by field.
+                    plain = {"type": 1, "name": user_key.text(plain_name),
+                             "login": {"username": user_key.text("fixture-user")}}
                 success(base + "/api/ciphers", "POST", plain, token)
                 eventually(lambda: resolve("username", key="name:" + plain_name)[0] == 200,
                            "an item without custom fields made the vault unreadable")
                 rotated = secrets.token_urlsafe(28)
-                cipher["login"]["password"] = encrypt(item_key, rotated)
+                cipher = login_item(item_name, rotated, custom_fields)
                 success(base + "/api/ciphers/" + item, "PUT", cipher, token)
                 eventually(lambda: (lambda result: result[0] == 200 and result[1]["data"]["value"] == rotated)(resolve()),
                            "provider did not observe source rotation")
@@ -311,7 +340,7 @@ def account_fixture(base: str, binary: Path, kdf_name: str,
         logs = log_path.read_text(errors="replace")
         require(not any(secret in logs for secret in (password, api_key, webhook_token, value, item, item_name)),
                 "provider logs disclosed a fixture credential or selector")
-    print(f"PASS: {kdf_name}: real-backend unlock, field/map reads, auth, policy, rotation, missing property, trash" +
+    print(f"PASS: V{encryption} account, {kdf_name}: real-backend unlock, field/map reads, auth, policy, rotation, missing property, trash" +
           (", ESO Delete/Retain lifecycle" if kubeconfig else ""), flush=True)
 
 
@@ -334,8 +363,10 @@ def main() -> None:
         require(current == "kind-bweso-interop", "refusing to use a non-fixture Kubernetes context")
     base = args.url.rstrip("/")
     eventually(lambda: request(base + "/alive")[0] == 200, "disposable Vaultwarden did not start", 90)
-    for kdf in ("pbkdf2", "argon2"):
-        account_fixture(base, args.binary.resolve(), kdf, args.kubeconfig, args.kind_gateway)
+    for encryption in (1, 2):
+        for kdf in ("pbkdf2", "argon2"):
+            account_fixture(base, args.binary.resolve(), kdf, args.kubeconfig, args.kind_gateway,
+                            encryption=encryption)
 
 
 if __name__ == "__main__":

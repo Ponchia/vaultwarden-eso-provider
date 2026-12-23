@@ -10,6 +10,8 @@ use sha2::Sha256;
 use thiserror::Error;
 use zeroize::{Zeroize, Zeroizing};
 
+use crate::cose::{self, ContentType, CoseKey};
+
 type Aes256CbcDecryptor = cbc::Decryptor<Aes256>;
 type HmacSha256 = Hmac<Sha256>;
 
@@ -21,55 +23,86 @@ const HMAC_SHA256_LENGTH: usize = 32;
 /// Bitwarden encrypted string format.
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct EncryptedString {
-    encryption_type: EncryptionType,
-    iv: [u8; AES_CBC_IV_LENGTH],
-    data: Vec<u8>,
-    mac: Vec<u8>,
+    payload: Payload,
+}
+
+#[derive(Debug, Clone, Eq, PartialEq)]
+enum Payload {
+    AesCbcHmac {
+        iv: [u8; AES_CBC_IV_LENGTH],
+        data: Vec<u8>,
+        mac: Vec<u8>,
+    },
+    CoseEncrypt0(Vec<u8>),
 }
 
 impl EncryptedString {
     /// Return the parsed encryption type.
     #[must_use]
     pub fn encryption_type(&self) -> EncryptionType {
-        self.encryption_type
+        match self.payload {
+            Payload::AesCbcHmac { .. } => EncryptionType::AesCbc256HmacSha256B64,
+            Payload::CoseEncrypt0(_) => EncryptionType::CoseEncrypt0B64,
+        }
     }
 
-    /// Decrypt the encrypted string to UTF-8.
+    /// Decrypt an encrypted value to UTF-8.
     ///
     /// # Errors
     ///
-    /// Returns an error when MAC verification fails, AES-CBC decryption fails,
-    /// or the plaintext is not valid UTF-8.
-    pub fn decrypt_utf8(&self, key: &AuthenticatedSymmetricKey) -> Result<String, CryptoError> {
-        let plain = self.decrypt_bytes(key)?;
-        String::from_utf8(plain).map_err(|source| {
+    /// Returns an error when the key does not fit the encrypted string,
+    /// authentication or decryption fails, or the plaintext is not text.
+    pub fn decrypt_utf8(&self, key: &SymmetricKey) -> Result<String, CryptoError> {
+        let (None | Some(ContentType::PaddedUtf8), mut plain) = self.decrypt(key)? else {
+            return Err(CryptoError::UnexpectedContentType);
+        };
+        String::from_utf8(std::mem::take(&mut *plain)).map_err(|source| {
             let mut bytes = source.into_bytes();
             bytes.zeroize();
             CryptoError::InvalidUtf8
         })
     }
 
-    /// Decrypt the encrypted string to raw bytes.
+    /// Unwrap an encrypted symmetric key.
     ///
     /// # Errors
     ///
-    /// Returns an error when MAC verification fails or AES-CBC decryption fails.
-    pub fn decrypt_bytes(&self, key: &AuthenticatedSymmetricKey) -> Result<Vec<u8>, CryptoError> {
-        if self.encryption_type != EncryptionType::AesCbc256HmacSha256B64 {
-            return Err(CryptoError::UnsupportedEncryptionType {
-                encryption_type: self.encryption_type.as_u8(),
-            });
+    /// Returns an error when the wrapping key does not fit the encrypted
+    /// string, authentication or decryption fails, or the plaintext is not a
+    /// supported key.
+    pub fn decrypt_key(&self, wrapping_key: &SymmetricKey) -> Result<SymmetricKey, CryptoError> {
+        match self.decrypt(wrapping_key)? {
+            (None | Some(ContentType::BitwardenKey), plain) => {
+                SymmetricKey::try_from(plain.as_slice())
+            }
+            (Some(ContentType::CoseKey), plain) => {
+                CoseKey::from_slice(&plain).map(SymmetricKey::Cose)
+            }
+            _ => Err(CryptoError::UnexpectedContentType),
         }
+    }
 
-        verify_mac(key.authentication_key(), &self.iv, &self.data, &self.mac)?;
+    /// Only COSE messages carry a content type.
+    fn decrypt(
+        &self,
+        key: &SymmetricKey,
+    ) -> Result<(Option<ContentType>, Zeroizing<Vec<u8>>), CryptoError> {
+        match (&self.payload, key) {
+            (Payload::AesCbcHmac { iv, data, mac }, SymmetricKey::AesCbcHmac(key)) => {
+                verify_mac(key.authentication_key(), iv, data, mac)?;
 
-        let mut data = Zeroizing::new(self.data.clone());
-        let decrypted = Aes256CbcDecryptor::new(key.encryption_key().into(), (&self.iv).into())
-            .decrypt_padded::<Pkcs7>(&mut data)
-            .map_err(|_| CryptoError::DecryptFailed)?
-            .to_vec();
-
-        Ok(decrypted)
+                let mut data = Zeroizing::new(data.clone());
+                let plain = Aes256CbcDecryptor::new(key.encryption_key().into(), iv.into())
+                    .decrypt_padded::<Pkcs7>(&mut data)
+                    .map_err(|_| CryptoError::DecryptFailed)?
+                    .to_vec();
+                Ok((None, Zeroizing::new(plain)))
+            }
+            (Payload::CoseEncrypt0(message), SymmetricKey::Cose(key)) => {
+                cose::decrypt(message, key).map(|(content_type, plain)| (Some(content_type), plain))
+            }
+            _ => Err(CryptoError::KeyMismatch),
+        }
     }
 }
 
@@ -81,11 +114,13 @@ impl FromStr for EncryptedString {
             return Err(CryptoError::LegacyNoMacDisabled);
         };
 
-        let encryption_type = EncryptionType::parse(header)?;
-        if encryption_type != EncryptionType::AesCbc256HmacSha256B64 {
-            return Err(CryptoError::UnsupportedEncryptionType {
-                encryption_type: encryption_type.as_u8(),
-            });
+        match EncryptionType::parse(header)? {
+            EncryptionType::AesCbc256HmacSha256B64 => {}
+            EncryptionType::CoseEncrypt0B64 => {
+                return Ok(Self {
+                    payload: Payload::CoseEncrypt0(decode_base64("data", payload)?),
+                });
+            }
         }
 
         let mut pieces = payload.split('|');
@@ -121,10 +156,7 @@ impl FromStr for EncryptedString {
             .unwrap_or_else(|_| unreachable!("length checked above"));
 
         Ok(Self {
-            encryption_type,
-            iv,
-            data,
-            mac,
+            payload: Payload::AesCbcHmac { iv, data, mac },
         })
     }
 }
@@ -134,6 +166,8 @@ impl FromStr for EncryptedString {
 pub enum EncryptionType {
     /// AES-256-CBC with HMAC-SHA256, serialized as `2.iv|data|mac`.
     AesCbc256HmacSha256B64,
+    /// A COSE message naming its own algorithm, serialized as `7.message`.
+    CoseEncrypt0B64,
 }
 
 impl EncryptionType {
@@ -145,15 +179,51 @@ impl EncryptionType {
         match encryption_type {
             0 => Err(CryptoError::LegacyNoMacDisabled),
             2 => Ok(Self::AesCbc256HmacSha256B64),
+            7 => Ok(Self::CoseEncrypt0B64),
             value => Err(CryptoError::UnsupportedEncryptionType {
                 encryption_type: value,
             }),
         }
     }
+}
 
-    const fn as_u8(self) -> u8 {
-        match self {
-            Self::AesCbc256HmacSha256B64 => 2,
+/// A Bitwarden symmetric key of either account encryption version.
+pub enum SymmetricKey {
+    /// V1 key: AES-256-CBC with HMAC-SHA256.
+    AesCbcHmac(AuthenticatedSymmetricKey),
+    /// V2 key: names its own algorithm and identifier.
+    Cose(CoseKey),
+}
+
+impl SymmetricKey {
+    /// Parse a base64-encoded symmetric key.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the input is not valid base64 or is not a
+    /// supported key.
+    pub fn from_base64(raw: &str) -> Result<Self, CryptoError> {
+        let decoded = Zeroizing::new(decode_base64("key", raw)?);
+        Self::try_from(decoded.as_slice())
+    }
+}
+
+impl From<AuthenticatedSymmetricKey> for SymmetricKey {
+    fn from(key: AuthenticatedSymmetricKey) -> Self {
+        Self::AesCbcHmac(key)
+    }
+}
+
+/// Key bytes are told apart by length: a V1 key is exactly 64 bytes, and a V2
+/// key is a `COSE_Key` padded beyond that.
+impl TryFrom<&[u8]> for SymmetricKey {
+    type Error = CryptoError;
+
+    fn try_from(raw: &[u8]) -> Result<Self, Self::Error> {
+        if raw.len() > AUTHENTICATED_KEY_LENGTH {
+            CoseKey::from_slice(cose::unpad(raw)?).map(Self::Cose)
+        } else {
+            AuthenticatedSymmetricKey::try_from(raw).map(Self::AesCbcHmac)
         }
     }
 }
@@ -273,15 +343,36 @@ pub enum CryptoError {
     /// MAC verification failed.
     #[error("encrypted string MAC verification failed")]
     MacVerificationFailed,
-    /// AES-CBC decryption failed.
-    #[error("AES-CBC decryption failed")]
+    /// Decryption or its authentication failed.
+    #[error("decryption failed")]
     DecryptFailed,
+    /// The key does not match the algorithm or key named by the message.
+    #[error("symmetric key does not match the encrypted message")]
+    KeyMismatch,
+    /// A message or key names an algorithm this provider does not implement.
+    #[error("unsupported COSE algorithm {algorithm}")]
+    UnsupportedAlgorithm {
+        /// COSE algorithm identifier.
+        algorithm: i64,
+    },
+    /// A COSE message, COSE key or its CBOR content is malformed.
+    #[error("malformed COSE message or key")]
+    InvalidCose,
+    /// The authenticated content type does not fit the requested use.
+    #[error("encrypted message has an unexpected content type")]
+    UnexpectedContentType,
+    /// V2 padding is malformed.
+    #[error("decrypted content has invalid padding")]
+    InvalidPadding,
+    /// A sealed vault item has an unknown or malformed container.
+    #[error("unsupported or malformed sealed vault item")]
+    InvalidSealedItem,
     /// Plaintext was not valid UTF-8.
     #[error("decrypted value is not valid UTF-8")]
     InvalidUtf8,
 }
 
-fn decode_base64(part: &'static str, raw: &str) -> Result<Vec<u8>, CryptoError> {
+pub(crate) fn decode_base64(part: &'static str, raw: &str) -> Result<Vec<u8>, CryptoError> {
     STANDARD
         .decode(raw)
         .map_err(|source| CryptoError::InvalidBase64 { part, source })
@@ -316,7 +407,7 @@ mod tests {
 
     #[test]
     fn decrypts_authenticated_encrypted_string() -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         let encrypted = DATABASE_URL.parse::<EncryptedString>()?;
 
         assert_eq!(
@@ -328,9 +419,12 @@ mod tests {
 
     #[test]
     fn rejects_tampered_mac() -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         let mut encrypted = DATABASE_URL.parse::<EncryptedString>()?;
-        encrypted.mac = vec![0; HMAC_SHA256_LENGTH];
+        let Payload::AesCbcHmac { mac, .. } = &mut encrypted.payload else {
+            unreachable!("fixture is a V1 string");
+        };
+        mac.fill(0);
 
         let Err(error) = encrypted.decrypt_utf8(&key) else {
             unreachable!("tampered MAC should fail");
@@ -387,11 +481,35 @@ mod tests {
     }
 
     #[test]
-    fn reports_supported_encryption_type_number() -> Result<(), Box<dyn std::error::Error>> {
-        let encrypted = DATABASE_URL.parse::<EncryptedString>()?;
-
-        assert_eq!(encrypted.encryption_type().as_u8(), 2);
+    fn reports_encryption_type() -> Result<(), Box<dyn std::error::Error>> {
+        for (raw, expected) in [
+            (DATABASE_URL, EncryptionType::AesCbc256HmacSha256B64),
+            ("7.gA==", EncryptionType::CoseEncrypt0B64),
+        ] {
+            assert_eq!(raw.parse::<EncryptedString>()?.encryption_type(), expected);
+        }
         Ok(())
+    }
+
+    /// Change the parts of a V1 string and, given its key, sign it again.
+    fn alter(
+        raw: &str,
+        signer: Option<&SymmetricKey>,
+        change: impl FnOnce(&mut [u8; AES_CBC_IV_LENGTH], &mut Vec<u8>),
+    ) -> Result<EncryptedString, CryptoError> {
+        let mut encrypted = raw.parse::<EncryptedString>()?;
+        let Payload::AesCbcHmac { iv, data, mac } = &mut encrypted.payload else {
+            unreachable!("fixture is a V1 string");
+        };
+        change(iv, data);
+        if let Some(SymmetricKey::AesCbcHmac(key)) = signer {
+            let mut signer = HmacSha256::new_from_slice(key.authentication_key())
+                .unwrap_or_else(|_| unreachable!("HMAC accepts any key length"));
+            signer.update(iv);
+            signer.update(data);
+            *mac = signer.finalize().into_bytes().to_vec();
+        }
+        Ok(encrypted)
     }
 
     #[test]
@@ -462,27 +580,24 @@ mod tests {
     #[test]
     fn authenticates_iv_ciphertext_and_key_before_decryption(
     ) -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
 
-        let mut altered_iv = DATABASE_URL.parse::<EncryptedString>()?;
-        altered_iv.iv[0] ^= 0x80;
+        let altered_iv = alter(DATABASE_URL, None, |iv, _| iv[0] ^= 0x80)?;
         assert!(matches!(
-            altered_iv.decrypt_bytes(&key),
+            altered_iv.decrypt(&key),
             Err(CryptoError::MacVerificationFailed)
         ));
 
-        let mut altered_ciphertext = DATABASE_URL.parse::<EncryptedString>()?;
-        altered_ciphertext.data[0] ^= 0x80;
+        let altered_ciphertext = alter(DATABASE_URL, None, |_, data| data[0] ^= 0x80)?;
         assert!(matches!(
-            altered_ciphertext.decrypt_bytes(&key),
+            altered_ciphertext.decrypt(&key),
             Err(CryptoError::MacVerificationFailed)
         ));
 
-        let wrong_key =
-            AuthenticatedSymmetricKey::try_from([0x55_u8; AUTHENTICATED_KEY_LENGTH].as_slice())?;
+        let wrong_key = SymmetricKey::try_from([0x55_u8; AUTHENTICATED_KEY_LENGTH].as_slice())?;
         let original = DATABASE_URL.parse::<EncryptedString>()?;
         assert!(matches!(
-            original.decrypt_bytes(&wrong_key),
+            original.decrypt(&wrong_key),
             Err(CryptoError::MacVerificationFailed)
         ));
         Ok(())
@@ -491,17 +606,12 @@ mod tests {
     #[test]
     fn authenticated_ciphertext_with_invalid_padding_is_rejected(
     ) -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
-        let mut encrypted = DATABASE_URL.parse::<EncryptedString>()?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         // A valid MAC must not make invalid PKCS#7 padding acceptable.
-        encrypted.data.fill(0);
-        let mut signer = HmacSha256::new_from_slice(key.authentication_key())?;
-        signer.update(&encrypted.iv);
-        signer.update(&encrypted.data);
-        encrypted.mac = signer.finalize().into_bytes().to_vec();
+        let encrypted = alter(DATABASE_URL, Some(&key), |_, data| data.fill(0))?;
 
         assert!(matches!(
-            encrypted.decrypt_bytes(&key),
+            encrypted.decrypt(&key),
             Err(CryptoError::DecryptFailed)
         ));
         Ok(())
@@ -510,17 +620,12 @@ mod tests {
     #[test]
     fn authenticated_invalid_utf8_is_rejected_without_plaintext_in_error(
     ) -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
-        let mut encrypted = DATABASE_URL.parse::<EncryptedString>()?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         // Changing the CBC IV changes the first plaintext byte, but leaves the
         // final block's valid padding intact. Re-sign so the MAC still verifies.
-        encrypted.iv[0] ^= 0xff;
-        let mut signer = HmacSha256::new_from_slice(key.authentication_key())?;
-        signer.update(&encrypted.iv);
-        signer.update(&encrypted.data);
-        encrypted.mac = signer.finalize().into_bytes().to_vec();
+        let encrypted = alter(DATABASE_URL, Some(&key), |iv, _| iv[0] ^= 0xff)?;
 
-        assert!(String::from_utf8(encrypted.decrypt_bytes(&key)?).is_err());
+        assert!(std::str::from_utf8(&encrypted.decrypt(&key)?.1).is_err());
         let error = encrypted.decrypt_utf8(&key).err();
         assert!(matches!(error, Some(CryptoError::InvalidUtf8)));
         assert!(!format!("{error:?}").contains("postgres"));
@@ -529,7 +634,7 @@ mod tests {
 
     #[test]
     fn validates_key_length() {
-        let Err(error) = AuthenticatedSymmetricKey::try_from([0_u8; 32].as_slice()) else {
+        let Err(error) = SymmetricKey::try_from([0_u8; 32].as_slice()) else {
             unreachable!("32-byte no-MAC key should fail");
         };
 

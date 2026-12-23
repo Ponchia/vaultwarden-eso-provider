@@ -8,6 +8,16 @@ Release notes are generated from merged pull requests using
 [`.github/release.yml`](.github/release.yml). Maintainers should label PRs
 before release so generated notes land in the right category.
 
+## Unreleased
+
+- Read accounts that use Bitwarden's V2 encryption, which the web vault in
+  Vaultwarden 1.38 gives to new accounts. This covers V2 user and item keys,
+  individually encrypted values and items sealed as a whole. See the
+  [compatibility notes](docs/compatibility.md#account-encryption-v2) before
+  rolling back to an earlier version.
+- Report client version `2026.10.2` to the server. Vaultwarden 1.38 refuses V2
+  accounts to older clients.
+
 ## v0.5.0
 
 First stable release since `v0.4.0`, qualified for Vaultwarden only. The GitHub

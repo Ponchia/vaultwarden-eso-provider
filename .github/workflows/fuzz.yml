@@ -16,10 +16,16 @@ permissions:
   contents: read
 
 jobs:
-  encrypted-string:
-    name: encrypted_string_from_str
+  fuzz:
+    name: ${{ matrix.target }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - encrypted_string_from_str
+          - v2_message
     env:
       CARGO_FUZZ_VERSION: 0.13.2
     steps:
@@ -42,6 +48,7 @@ jobs:
       - name: Run fuzz target
         env:
           DURATION_SECONDS: ${{ github.event.inputs.duration_seconds || '300' }}
+          FUZZ_TARGET: ${{ matrix.target }}
         run: |
           duration="${DURATION_SECONDS}"
           case "$duration" in
@@ -51,13 +58,13 @@ jobs:
               ;;
           esac
           cd crates/bweso-bitwarden/fuzz
-          cargo +nightly fuzz run encrypted_string_from_str \
+          cargo +nightly fuzz run "${FUZZ_TARGET}" \
             -- -max_total_time="$duration" -timeout=10
 
       - name: Upload crash artifacts
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: fuzz-crashes-encrypted-string
+          name: fuzz-crashes-${{ matrix.target }}
           path: crates/bweso-bitwarden/fuzz/artifacts/
           if-no-files-found: ignore

@@ -8,6 +8,7 @@
 
 pub mod api;
 pub mod cipher;
+mod cose;
 pub mod crypto;
 pub mod keys;
 
@@ -26,7 +27,10 @@ pub use cipher::{
     CipherError, DecryptedCipher, DecryptedField, DecryptedLogin, DecryptedSshKey, EncryptedCipher,
     EncryptedField, EncryptedLogin, EncryptedSshKey,
 };
-pub use crypto::{AuthenticatedSymmetricKey, CryptoError, EncryptedString, EncryptionType};
+pub use cose::CoseKey;
+pub use crypto::{
+    AuthenticatedSymmetricKey, CryptoError, EncryptedString, EncryptionType, SymmetricKey,
+};
 pub use keys::{
     derive_master_key, master_password_authentication_hash, normalize_master_password_salt,
     stretch_master_key, unwrap_user_key_with_master_key, KdfConfig, KeyDerivationError, MasterKey,

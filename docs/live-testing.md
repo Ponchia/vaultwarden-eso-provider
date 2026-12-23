@@ -16,6 +16,10 @@ named disposable CI context. Namespace and cluster cleanup run on failure too.
 The runner-local provider is not a release artifact or a Helm deployment, so
 release chart/image testing below remains necessary.
 
+Both checks run for V1 accounts and for V2 accounts, whose items are sealed as a
+whole. The packaged-artifact check covers V1 accounts only, because its rollback
+step returns to a version that cannot read V2.
+
 Python dependencies in `scripts/requirements-integration.txt` are fixture-only;
 they are not part of the Rust image. The script can also target an explicitly
 disposable loopback Vaultwarden without kind:

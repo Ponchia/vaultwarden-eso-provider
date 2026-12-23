@@ -1,3 +1,4 @@
 # Independent fixture tooling, not runtime dependencies.
 argon2-cffi==25.1.0
+cbor2==6.3.0
 cryptography==50.0.2

@@ -37,12 +37,12 @@ You need:
 - A dedicated Vaultwarden account with one **personal login item** containing a
   test password. Shared organization items and attachments are unsupported.
   The account must have been **created before Vaultwarden 1.38**: new accounts
-  there use V2 encryption, which the provider [cannot read yet][v2].
+  there use V2 encryption, which `v0.5.0` [cannot read][v2].
 - That account's [personal user API key][api-key] (`client_id` starting with
   `user.` and its `client_secret`) and master password. Organization API keys
   and Bitwarden Secrets Manager machine tokens are different credentials.
 
-[v2]: https://github.com/Ponchia/vaultwarden-eso-provider/issues/131
+[v2]: compatibility.md#account-encryption-v2
 [eso-install]: https://external-secrets.io/latest/introduction/getting-started/
 [api-key]: https://bitwarden.com/help/personal-api-key/
 

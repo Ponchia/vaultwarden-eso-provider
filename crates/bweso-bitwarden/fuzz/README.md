@@ -9,6 +9,8 @@ workspace; cargo-fuzz uses libFuzzer which requires a nightly toolchain.
 - `encrypted_string_from_str` — fuzzes the `2.iv|data|mac` parser. Property:
   no input must panic; every malformed input must surface as a typed
   `CryptoError`.
+- `v2_message` — fuzzes the CBOR and COSE parsing of V2 keys and messages with
+  the same property.
 
 ## Run locally
 
