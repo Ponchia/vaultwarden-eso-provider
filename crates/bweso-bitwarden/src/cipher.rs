@@ -1,6 +1,6 @@
 //! Bitwarden-compatible cipher response models and field extraction.
 
-use std::fmt;
+use std::{collections::BTreeMap, fmt};
 
 use bweso_core::SecretDocument;
 use serde::{de::IgnoredAny, Deserialize, Deserializer};
@@ -141,14 +141,13 @@ impl SealedContainer {
     const FORMAT_VERSION: u64 = 1;
 
     /// Return `None` for other data, which servers also send in this property.
-    /// The top-level `format_version` is what marks a sealed item.
+    /// The presence of a top-level `format_version`, whatever its value, marks
+    /// a sealed item. Overlooking one would make the item look nameless, and
+    /// therefore absent.
     fn parse(raw: &str) -> Option<Result<Self, CryptoError>> {
-        #[derive(Deserialize)]
-        struct Marker {
-            format_version: Option<IgnoredAny>,
-        }
-
-        serde_json::from_str::<Marker>(raw).ok()?.format_version?;
+        serde_json::from_str::<BTreeMap<String, serde_json::Value>>(raw)
+            .ok()?
+            .get("format_version")?;
         Some(serde_json::from_str(raw).map_err(|_| CryptoError::InvalidSealedItem))
     }
 
@@ -1145,7 +1144,7 @@ mod tests {
         sealed_identity: EncryptedCipher,
         without_purpose: EncryptedCipher,
         field_encrypted: EncryptedCipher,
-        rejected: std::collections::BTreeMap<String, EncryptedCipher>,
+        rejected: BTreeMap<String, EncryptedCipher>,
     }
 
     impl V2Vectors {
@@ -1219,7 +1218,7 @@ mod tests {
                 "critical extension" | "unknown content version" | "trailing bytes" => {
                     |error: &_| matches!(error, CryptoError::InvalidCose)
                 }
-                "unknown format version" | "incomplete container" => {
+                "unknown format version" | "missing format version" | "incomplete container" => {
                     |error: &_| matches!(error, CryptoError::InvalidSealedItem)
                 }
                 "changed algorithm" | "key of another account" | "V1 string under a V2 key" => {

@@ -97,7 +97,7 @@ class Key:
 
 
 def seal(wrap: Callable[[Key], str], content: dict[str, Any], random: Random = secrets.token_bytes,
-         headers: dict[int, Any] | None = None, version: str = "1", format_version: int = 1) -> str:
+         headers: dict[int, Any] | None = None, version: str = "1", format_version: int | None = 1) -> str:
     """The `data` property of an item sealed as a whole."""
     key = Key(A256GCM, random)
     plain = pad(cbor2.dumps({"version": version, "content": content}), 64)
@@ -189,6 +189,7 @@ def vectors() -> dict[str, Any]:
             "key used as text": item(None, name=user.wrap(item_key)),
             "V1 string under a V2 key": item(None, name=encrypt_v1(item_key, "name", random)),
             "bad padding": item(None, name="7." + b64(user.message(TEXT, b"name\2\3"))),
+            "missing format version": sealed(format_version=None),
         },
     }
 

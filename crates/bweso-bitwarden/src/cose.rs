@@ -310,7 +310,8 @@ fn derive_xaes_key(key: &[u8; KEY_LENGTH], nonce_prefix: &[u8]) -> Zeroizing<[u8
     let subkey = Zeroizing::new(((*doubled << 1) ^ ((*doubled >> 127) * 0x87)).to_be_bytes());
 
     let mut derived = Zeroizing::new([0_u8; KEY_LENGTH]);
-    for (counter, half) in (1_u8..).zip(derived.chunks_exact_mut(AES_BLOCK_LENGTH)) {
+    let (halves, _) = derived.as_chunks_mut::<AES_BLOCK_LENGTH>();
+    for (counter, half) in (1_u8..).zip(halves) {
         let mut block = aes::Block::default();
         block[1] = counter;
         block[2] = b'X';
