@@ -220,6 +220,7 @@ def account_fixture(base: str, binary: Path, kdf_name: str,
         "login": {"username": encrypt(item_key, "fixture-user"), "password": encrypt(item_key, value)},
         "fields": [{"name": encrypt(item_key, "API_KEY"), "value": encrypt(item_key, "fixture-field"), "type": 1}]}
     item = success(base + "/api/ciphers", "POST", cipher, token)["id"]
+    plain_name = "bweso-plain-" + uuid.uuid4().hex
     webhook_token = secrets.token_urlsafe(48)
     bind_host = gateway or "127.0.0.1"
     with socket.socket() as sock:
@@ -230,7 +231,7 @@ def account_fixture(base: str, binary: Path, kdf_name: str,
     env.update({"BWESO_LISTEN": f"{bind_host}:{port}", "BWESO_SINGLE_ORIGIN_URL": base,
         "BWESO_CLIENT_ID": client_id, "BWESO_CLIENT_SECRET": api_key,
         "BWESO_MASTER_PASSWORD": password, "BWESO_WEBHOOK_AUTH_TOKEN": webhook_token,
-        "BWESO_ALLOWED_KEYS": f"id:{item},name:{item_name}", "BWESO_CACHE_TTL_SECONDS": "1",
+        "BWESO_ALLOWED_KEYS": f"id:{item},name:{item_name},name:{plain_name}", "BWESO_CACHE_TTL_SECONDS": "1",
         "RUST_LOG": "info,tower_http=info"})
     eso = None
     with tempfile.TemporaryDirectory(prefix="bweso-interop-") as temp:
@@ -275,6 +276,13 @@ def account_fixture(base: str, binary: Path, kdf_name: str,
                     if eso:
                         eso.run(["-n", eso.namespace, "delete", "secret", "target-delete"])
                         eventually(lambda: eso.values_equal(value), "ESO did not recreate the removed target", 120)
+                # Vaultwarden 1.38 returns `fields: null` for this item. Create it after
+                # the rollback probe: the v0.4.0 baseline cannot read such a vault.
+                plain = {name: part for name, part in cipher.items() if name != "fields"}
+                plain["name"] = encrypt(item_key, plain_name)
+                success(base + "/api/ciphers", "POST", plain, token)
+                eventually(lambda: resolve("username", key="name:" + plain_name)[0] == 200,
+                           "an item without custom fields made the vault unreadable")
                 rotated = secrets.token_urlsafe(28)
                 cipher["login"]["password"] = encrypt(item_key, rotated)
                 success(base + "/api/ciphers/" + item, "PUT", cipher, token)

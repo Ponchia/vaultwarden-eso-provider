@@ -3,7 +3,7 @@
 ## Disposable interoperability CI
 
 `.github/workflows/integration.yml` runs the current Rust binary against a
-digest-pinned Vaultwarden 1.37.4 service. Independent Python cryptography creates
+digest-pinned Vaultwarden 1.38.0 service. Independent Python cryptography creates
 fresh PBKDF2 and Argon2id accounts, API keys and encrypted per-item-key fixtures.
 The check covers single/whole-item reads, Unicode and multiline fields, token
 and selector denials, rotation, missing properties, source trash and log

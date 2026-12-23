@@ -2159,6 +2159,30 @@ frW69DSxg6/fcNRyvdTH+twvVnzH
         assert!(serde_json::from_str::<SyncResponse>(r#"{"ciphers":[]}"#).is_ok());
     }
 
+    /// Vaultwarden 1.38 sends `fields: null` for items without custom fields.
+    /// One such item must not make the whole vault unreadable.
+    #[test]
+    fn null_custom_fields_do_not_break_the_sync() -> TestResult {
+        let mut without_fields: serde_json::Value = serde_json::from_str(LOGIN_CIPHER_JSON)?;
+        without_fields["id"] = json!("without-fields");
+        without_fields["fields"] = serde_json::Value::Null;
+        let with_fields: serde_json::Value = serde_json::from_str(LOGIN_CIPHER_JSON)?;
+        let sync: SyncResponse =
+            serde_json::from_value(json!({"ciphers": [without_fields, with_fields]}))?;
+        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+
+        let plain = BitwardenApiClient::resolve_synced_cipher(&sync, &key, "id:without-fields")?;
+        assert_eq!(plain.extract_property("username")?, "app");
+        assert!(plain.fields.is_empty());
+
+        let custom = BitwardenApiClient::resolve_synced_cipher(&sync, &key, "id:cipher-login")?;
+        assert_eq!(
+            custom.extract_property("DATABASE_URL")?,
+            "postgres://app:secret@db:5432/app"
+        );
+        Ok(())
+    }
+
     #[test]
     fn deleted_items_are_not_resolved() -> TestResult {
         let mut item: serde_json::Value = serde_json::from_str(LOGIN_CIPHER_JSON)?;
