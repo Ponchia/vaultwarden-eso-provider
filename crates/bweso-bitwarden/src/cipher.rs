@@ -3,7 +3,7 @@
 use std::fmt;
 
 use bweso_core::SecretDocument;
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 use thiserror::Error;
 use zeroize::{Zeroize, Zeroizing};
 
@@ -33,8 +33,8 @@ pub struct EncryptedCipher {
     /// Encrypted item notes.
     #[serde(default)]
     pub notes: Option<String>,
-    /// Encrypted custom fields.
-    #[serde(default)]
+    /// Encrypted custom fields. Servers send `null` or `[]` when there are none.
+    #[serde(default, deserialize_with = "null_as_empty")]
     pub fields: Vec<EncryptedField>,
     /// Login payload for login ciphers.
     #[serde(default)]
@@ -520,6 +520,13 @@ impl fmt::Debug for CipherError {
             Self::UnsupportedAttachment => formatter.write_str("UnsupportedAttachment"),
         }
     }
+}
+
+fn null_as_empty<'de, D>(deserializer: D) -> Result<Vec<EncryptedField>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    Ok(Option::deserialize(deserializer)?.unwrap_or_default())
 }
 
 fn decrypt_optional(
