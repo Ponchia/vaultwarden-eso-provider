@@ -12,6 +12,11 @@ before release so generated notes land in the right category.
 
 Stable publication remains a separate release decision.
 
+- Read vaults from Vaultwarden 1.38, which returns `fields: null` for items
+  without custom fields. In earlier provider releases, including
+  `v0.5.0-rc.4`, one such item makes every refresh fail with an upstream payload
+  error (HTTP 502). Upgrade the provider before upgrading Vaultwarden to 1.38.
+
 ## v0.5.0-rc.4 — Prerelease
 
 Published security maintenance prerelease for the Vaultwarden-qualified release
