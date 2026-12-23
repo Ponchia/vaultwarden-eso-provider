@@ -1,6 +1,8 @@
 # Stable 0.5.0 readiness
 
-`v0.5.0` is **not published**. The latest published prerelease is
+The source is prepared for stable `v0.5.0`, which is **not published** until
+its release workflow succeeds. The maintainer authorized that publication on
+23 December 2026. The latest published prerelease is
 [`v0.5.0-rc.4`](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4),
 which includes the December dependency patches and retains the **Vaultwarden-only
 release scope**. Its publication and exact artifact evidence are recorded below.
@@ -78,7 +80,7 @@ existing tags and downloads remain immutable.
 
 `release-readiness.json` schema 2 declares `releaseScope: vaultwarden-only`
 and `cloud: {status: deferred, issue: 75}`. Its `targetVersion` follows the exact
-distribution version, currently `0.5.0-rc.4`. Both the admission script and the
+distribution version, currently `0.5.0`. Both the admission script and the
 signed distribution validator enforce that exact boundary. Missing/unknown
 scopes, a changed target version, private fields or a fabricated Cloud pass are
 refused. The deferral is shipped in the checksum-covered readiness attachment.
@@ -177,12 +179,12 @@ Inspect the checked-out source metadata without publishing. These commands
 validate metadata; they do not verify the published bytes or imply a new release:
 
 ```bash
-bash scripts/verify-release-version.sh v0.5.0-rc.4
-python3 scripts/stable_readiness.py --tag v0.5.0-rc.4
+bash scripts/verify-release-version.sh v0.5.0
+python3 scripts/stable_readiness.py --tag v0.5.0
 ```
 
-The prerelease admission does not claim completed stable qualification. The
-signed distribution validator still requires the exact target version and
+This admission does not claim completed stable qualification. The signed
+distribution validator still requires the exact target version and
 Vaultwarden-only scope with Cloud deferred. Promoting to stable requires matching
 stable version metadata and fresh exact-commit evidence; a prerelease record
 does not qualify `v0.5.0`.
@@ -192,8 +194,7 @@ does not qualify `v0.5.0`.
 Keep the published `v0.5.0-rc.3` and `v0.5.0-rc.4` tags and artifacts unchanged.
 For a later candidate, update its version deliberately and pass the exact-head
 source, interoperability and both native packaged checks before its new tag.
-Stable `v0.5.0` publication remains a separate maintainer decision. Cloud
-acceptance stays deferred for the Vaultwarden-only scope.
+Cloud acceptance stays deferred for the Vaultwarden-only scope.
 
 After publication, verify every download and run `qualification.yml` with the
 published tag as both `ref` and `release_tag`. Repeating that read-only

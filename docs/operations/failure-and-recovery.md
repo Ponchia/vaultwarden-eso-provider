@@ -1,8 +1,7 @@
 # Failure and recovery
 
-These procedures describe the `0.5.0` prerelease behavior retained by the
-`0.5.0-rc.4` source candidate. Scoped authentication, bounded stale cache and
-the corrected missing-property status are included;
+These procedures describe `0.5.0`. Scoped authentication, bounded stale cache
+and the corrected missing-property status are included;
 `v0.4.0` does not include them. Check the deployed image before applying a
 procedure. Never paste credentials, item IDs or resolved values into issues.
 
