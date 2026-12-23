@@ -46,7 +46,7 @@ Current series:
 | `bweso_process_start_time_seconds` | gauge | none | Process start timestamp. |
 | `bweso_uptime_seconds` | gauge | none | Process uptime. |
 | `bweso_ready` | gauge | none | `1` while `/readyz` is healthy, `0` during shutdown. |
-| `bweso_http_requests_total` | counter | `method`, `route`, `status` | Low-cardinality HTTP request count. |
+| `bweso_http_requests_total` | counter | `method`, `route`, `status` | Low-cardinality HTTP request count. Non-standard methods are grouped as `other`. |
 | `bweso_http_request_duration_seconds` | histogram | `method`, `route`, `status` | HTTP request latency. |
 | `bweso_resolve_requests_total` | counter | `outcome`, `error_kind`, `status` | Secret resolution count. |
 | `bweso_resolve_duration_seconds` | histogram | `outcome`, `error_kind`, `status` | End-to-end resolution latency. |
