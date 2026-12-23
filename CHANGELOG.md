@@ -8,14 +8,21 @@ Release notes are generated from merged pull requests using
 [`.github/release.yml`](.github/release.yml). Maintainers should label PRs
 before release so generated notes land in the right category.
 
-## v0.5.0 — Unreleased
+## v0.5.0
 
-Stable publication remains a separate release decision.
+First stable release since `v0.4.0`, qualified for Vaultwarden only. The GitHub
+Release records publication and the exact artifact evidence. Read the
+[upgrade notes](docs/release-notes.md) before upgrading.
 
 - Read vaults from Vaultwarden 1.38, which returns `fields: null` for items
   without custom fields. In earlier provider releases, including
   `v0.5.0-rc.4`, one such item makes every refresh fail with an upstream payload
   error (HTTP 502). Upgrade the provider before upgrading Vaultwarden to 1.38.
+- Run the live interoperability and packaged checks against Vaultwarden 1.38.0.
+- Group non-standard HTTP methods as `other` in request metrics, so an
+  unauthenticated caller cannot add an unlimited number of series.
+- Refresh locked dependencies, including Tokio, tracing and Serde, with
+  regenerated notices.
 
 ## v0.5.0-rc.4 — Prerelease
 
