@@ -11,11 +11,19 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
+base64 = "0.22"
 bweso-bitwarden = { path = ".." }
 
 [[bin]]
 name = "encrypted_string_from_str"
 path = "fuzz_targets/encrypted_string_from_str.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "v2_message"
+path = "fuzz_targets/v2_message.rs"
 test = false
 doc = false
 bench = false

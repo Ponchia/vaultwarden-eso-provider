@@ -8,7 +8,7 @@ use sha2::{Digest, Sha256};
 use thiserror::Error;
 use zeroize::Zeroize;
 
-use crate::crypto::{AuthenticatedSymmetricKey, CryptoError, EncryptedString};
+use crate::crypto::{AuthenticatedSymmetricKey, CryptoError, EncryptedString, SymmetricKey};
 
 const MASTER_KEY_LENGTH: usize = 32;
 const AUTHENTICATION_HASH_ITERATIONS: u32 = 1;
@@ -161,10 +161,7 @@ impl MasterPasswordUnlockData {
     ///
     /// Returns an error when KDF parameters fail downgrade validation,
     /// derivation fails, or the wrapped user key cannot be decrypted.
-    pub fn unlock_user_key(
-        &self,
-        password: &str,
-    ) -> Result<AuthenticatedSymmetricKey, KeyDerivationError> {
+    pub fn unlock_user_key(&self, password: &str) -> Result<SymmetricKey, KeyDerivationError> {
         let master_key = derive_master_key(password, &self.salt, &self.kdf)?;
         unwrap_user_key_with_master_key(&master_key, &self.master_key_wrapped_user_key)
     }
@@ -283,20 +280,15 @@ pub fn stretch_master_key(
 ///
 /// # Errors
 ///
-/// Returns an error if the stretched master key cannot decrypt a valid 64-byte
-/// user key.
+/// Returns an error if the stretched master key cannot decrypt a supported user
+/// key.
 pub fn unwrap_user_key_with_master_key(
     master_key: &MasterKey,
     encrypted_user_key: &str,
-) -> Result<AuthenticatedSymmetricKey, KeyDerivationError> {
+) -> Result<SymmetricKey, KeyDerivationError> {
     let wrapping_key = stretch_master_key(master_key)?;
     let encrypted = encrypted_user_key.parse::<EncryptedString>()?;
-    let mut plain = encrypted.decrypt_bytes(&wrapping_key)?;
-    let user_key =
-        AuthenticatedSymmetricKey::try_from(plain.as_slice()).map_err(KeyDerivationError::from);
-    plain.zeroize();
-
-    user_key
+    Ok(encrypted.decrypt_key(&wrapping_key.into())?)
 }
 
 /// Normalize the Bitwarden master-password salt.
@@ -439,7 +431,9 @@ mod tests {
             master_key_wrapped_user_key: ENCRYPTED_USER_KEY.to_string(),
         };
 
-        let user_key = unlock.unlock_user_key(PASSWORD)?;
+        let SymmetricKey::AesCbcHmac(user_key) = unlock.unlock_user_key(PASSWORD)? else {
+            unreachable!("fixture is a V1 key");
+        };
         let mut encoded = Vec::with_capacity(64);
         encoded.extend_from_slice(user_key.encryption_key());
         encoded.extend_from_slice(user_key.authentication_key());

@@ -34,10 +34,11 @@ and deferred in [#75](https://github.com/Ponchia/vaultwarden-eso-provider/issues
 first. Earlier versions cannot read a vault that has an item without custom
 fields, so every secret stops refreshing.
 
-**Accounts created on Vaultwarden 1.38 do not work yet.** Its web vault gives new
-accounts Bitwarden's V2 encryption, which the provider cannot read. Use an
-account created before 1.38, and do not rotate its encryption key: that can move
-it to V2, which cannot be undone. Support is tracked in [#131](https://github.com/Ponchia/vaultwarden-eso-provider/issues/131).
+**Accounts created on Vaultwarden 1.38 do not work with `v0.5.0`.** Its web vault
+gives new accounts Bitwarden's V2 encryption. `main` can read them, but no
+release includes that yet. With `v0.5.0`, use an account created before 1.38 and
+do not rotate its encryption key: that can move it to V2, which cannot be
+undone. See [compatibility](docs/compatibility.md#account-encryption-v2).
 
 `v0.5.0` also includes the Argon2, deletion-safety, TLS and dependency advisory
 fixes from its release candidates. See [published artifacts versus current

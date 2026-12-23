@@ -17,10 +17,8 @@ Manager (`bws`) is not in scope and is not available in Vaultwarden in any case.
 and ARM64. **Vaultwarden 1.38 needs provider `v0.5.0` or later:** it returns
 `fields: null` for items without custom fields, which earlier providers reject.
 
-**Accounts with V2 encryption are unsupported**, tracked in [#131](https://github.com/Ponchia/vaultwarden-eso-provider/issues/131).
-The web vault in Vaultwarden 1.38 creates new accounts in that format. Existing
-accounts keep the old format when the server is upgraded. Do not rotate the
-encryption key of the provider's account: a client can use that to move it to V2.
+Vaultwarden 1.38 also introduces [account encryption V2](#account-encryption-v2),
+which `v0.5.0` cannot read.
 
 `v0.5.0-rc.1` contains the corrected Argon2 salt preprocessing and independent
 regression vectors. Both native AMD64 and ARM64 candidate packages were exercised
@@ -44,6 +42,22 @@ returns 404 for missing fields. Prefer a deliberately qualified fixed build;
 do not reduce an account's KDF or infer source deletion from a field typo.
 See [testing](live-testing.md), [qualification](release-qualification.md) and
 [crypto notes](crypto-notes.md).
+
+## Account encryption V2
+
+The web vault in Vaultwarden 1.38 creates new accounts with Bitwarden's V2
+encryption. Existing accounts keep the old format when the server is upgraded.
+
+- **`v0.5.0` and earlier cannot read V2 accounts.** With these versions, do not
+  rotate the encryption key of the provider's account: a client can use that to
+  move it to V2, which cannot be undone.
+- **`main` reads V2 accounts** on Vaultwarden 1.38, including items sealed as a
+  whole. No release includes this yet.
+- Once an account uses V2, do not roll the provider back to `v0.5.0`. Every
+  refresh would fail. ESO keeps existing Kubernetes Secrets but cannot update
+  them.
+
+The supported algorithms are listed in the [crypto notes](crypto-notes.md#account-encryption-v2).
 
 ## Endpoint Modes
 
@@ -134,7 +148,7 @@ Implemented:
 
 - User API-key login with master-password unlock data.
 - PBKDF2-SHA256; corrected Argon2id support in `0.5.0-rc.1`.
-- Authenticated Bitwarden encrypted strings.
+- Authenticated Bitwarden encrypted strings, and on `main` account encryption V2.
 - Login, secure-note notes, custom fields, TOTP fields, and SSH key fields.
 - Individual vault item sync against single-origin and split endpoint layouts.
 - Single-field ESO sync through `remoteRef` and whole-item ESO sync through

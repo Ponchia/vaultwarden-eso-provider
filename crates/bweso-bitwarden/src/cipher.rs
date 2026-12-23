@@ -1,13 +1,16 @@
 //! Bitwarden-compatible cipher response models and field extraction.
 
-use std::fmt;
+use std::{collections::BTreeMap, fmt};
 
 use bweso_core::SecretDocument;
-use serde::{Deserialize, Deserializer};
+use serde::{de::IgnoredAny, Deserialize, Deserializer};
 use thiserror::Error;
-use zeroize::{Zeroize, Zeroizing};
+use zeroize::Zeroize;
 
-use crate::crypto::{AuthenticatedSymmetricKey, CryptoError, EncryptedString};
+use crate::{
+    cose,
+    crypto::{decode_base64, CryptoError, EncryptedString, SymmetricKey},
+};
 
 /// Encrypted Bitwarden-compatible cipher as returned by sync and cipher detail APIs.
 #[derive(Deserialize)]
@@ -42,6 +45,10 @@ pub struct EncryptedCipher {
     /// SSH key payload for SSH key ciphers.
     #[serde(default)]
     pub ssh_key: Option<EncryptedSshKey>,
+    /// Sealed container that replaces the name, notes, fields and typed payload
+    /// of items written by V2 accounts.
+    #[serde(default, rename = "data", deserialize_with = "sealed_container")]
+    pub sealed: Option<String>,
 }
 
 impl fmt::Debug for EncryptedCipher {
@@ -64,6 +71,7 @@ impl fmt::Debug for EncryptedCipher {
             .field("fields", &self.fields.len())
             .field("login", &self.login.as_ref().map(|_| "<present>"))
             .field("ssh_key", &self.ssh_key.as_ref().map(|_| "<present>"))
+            .field("sealed", &self.sealed.as_ref().map(|_| "<present>"))
             .finish()
     }
 }
@@ -75,16 +83,19 @@ impl EncryptedCipher {
     ///
     /// Returns an error when any encrypted string is malformed, fails MAC
     /// verification, or cannot be decoded as UTF-8.
-    pub fn decrypt(&self, key: &AuthenticatedSymmetricKey) -> Result<DecryptedCipher, CipherError> {
+    pub fn decrypt(&self, key: &SymmetricKey) -> Result<DecryptedCipher, CipherError> {
         let cipher_key;
         let decryption_key = if let Some(wrapped_key) = self.key.as_deref() {
-            let plain = Zeroizing::new(wrapped_key.parse::<EncryptedString>()?.decrypt_bytes(key)?);
-            let parsed_key = AuthenticatedSymmetricKey::try_from(plain.as_slice())?;
-            cipher_key = parsed_key;
+            cipher_key = wrapped_key.parse::<EncryptedString>()?.decrypt_key(key)?;
             &cipher_key
         } else {
             key
         };
+
+        if let Some(container) = self.sealed.as_deref().and_then(SealedContainer::parse) {
+            let content = container?.open(decryption_key)?;
+            return Ok(content.into_cipher(self));
+        }
 
         let name = decrypt_optional(self.name.as_deref(), decryption_key)?;
         let notes = decrypt_optional(self.notes.as_deref(), decryption_key)?;
@@ -117,6 +128,133 @@ impl EncryptedCipher {
     }
 }
 
+/// Container of an item sealed as a whole: a content key wrapped by the item or
+/// user key, and the item content encrypted with that content key.
+#[derive(Deserialize)]
+struct SealedContainer {
+    format_version: u64,
+    wrapped_cek: String,
+    envelope: String,
+}
+
+impl SealedContainer {
+    const FORMAT_VERSION: u64 = 1;
+
+    /// Return `None` for other data, which servers also send in this property.
+    /// The presence of a top-level `format_version`, whatever its value, marks
+    /// a sealed item. Overlooking one would make the item look nameless, and
+    /// therefore absent.
+    fn parse(raw: &str) -> Option<Result<Self, CryptoError>> {
+        serde_json::from_str::<BTreeMap<String, serde_json::Value>>(raw)
+            .ok()?
+            .get("format_version")?;
+        Some(serde_json::from_str(raw).map_err(|_| CryptoError::InvalidSealedItem))
+    }
+
+    fn open(&self, key: &SymmetricKey) -> Result<SealedContent, CryptoError> {
+        if self.format_version != Self::FORMAT_VERSION {
+            return Err(CryptoError::InvalidSealedItem);
+        }
+        let SymmetricKey::Cose(content_key) = self
+            .wrapped_cek
+            .parse::<EncryptedString>()?
+            .decrypt_key(key)?
+        else {
+            return Err(CryptoError::KeyMismatch);
+        };
+        let envelope = decode_base64("envelope", &self.envelope)?;
+        let VersionedContent::V1(content) = cose::decrypt_vault_item(&envelope, &content_key)?;
+        Ok(content)
+    }
+}
+
+/// Decrypted content of a sealed item. Unknown versions fail to deserialize.
+#[derive(Deserialize)]
+#[serde(tag = "version", content = "content")]
+enum VersionedContent {
+    #[serde(rename = "1")]
+    V1(SealedContent),
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SealedContent {
+    name: Option<String>,
+    notes: Option<String>,
+    type_data: SealedTypeData,
+    #[serde(default)]
+    fields: Vec<SealedField>,
+}
+
+/// The typed properties that this provider exposes. `kind` tells which of them
+/// belong to the item, because an identity has a `username` too.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SealedTypeData {
+    #[serde(rename = "type")]
+    kind: String,
+    username: Option<String>,
+    password: Option<String>,
+    totp: Option<String>,
+    private_key: Option<String>,
+    public_key: Option<String>,
+    fingerprint: Option<String>,
+}
+
+impl Drop for SealedTypeData {
+    fn drop(&mut self) {
+        self.username.zeroize();
+        self.password.zeroize();
+        self.totp.zeroize();
+        self.private_key.zeroize();
+        self.public_key.zeroize();
+        self.fingerprint.zeroize();
+    }
+}
+
+#[derive(Deserialize)]
+struct SealedField {
+    name: Option<String>,
+    value: Option<String>,
+    #[serde(rename = "type")]
+    field_type: Option<u8>,
+}
+
+impl SealedContent {
+    fn into_cipher(mut self, item: &EncryptedCipher) -> DecryptedCipher {
+        let data = &mut self.type_data;
+        let login = (data.kind == "login").then(|| DecryptedLogin {
+            username: data.username.take(),
+            password: data.password.take(),
+            totp: data.totp.take(),
+        });
+        let ssh_key = (data.kind == "sshKey").then(|| DecryptedSshKey {
+            private_key: data.private_key.take(),
+            public_key: data.public_key.take(),
+            key_fingerprint: data.fingerprint.take(),
+        });
+
+        DecryptedCipher {
+            id: item.id.clone(),
+            cipher_type: item.cipher_type,
+            organization_id: item.organization_id.clone(),
+            name: self.name,
+            notes: self.notes,
+            fields: self
+                .fields
+                .into_iter()
+                .map(|field| DecryptedField {
+                    name: field.name,
+                    value: field.value,
+                    field_type: field.field_type,
+                })
+                .collect(),
+            login,
+            ssh_key,
+        }
+    }
+}
+
 /// Encrypted custom field.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -133,7 +271,7 @@ pub struct EncryptedField {
 }
 
 impl EncryptedField {
-    fn decrypt(&self, key: &AuthenticatedSymmetricKey) -> Result<DecryptedField, CipherError> {
+    fn decrypt(&self, key: &SymmetricKey) -> Result<DecryptedField, CipherError> {
         Ok(DecryptedField {
             name: decrypt_optional(self.name.as_deref(), key)?,
             value: decrypt_optional(self.value.as_deref(), key)?,
@@ -158,7 +296,7 @@ pub struct EncryptedLogin {
 }
 
 impl EncryptedLogin {
-    fn decrypt(&self, key: &AuthenticatedSymmetricKey) -> Result<DecryptedLogin, CipherError> {
+    fn decrypt(&self, key: &SymmetricKey) -> Result<DecryptedLogin, CipherError> {
         Ok(DecryptedLogin {
             username: decrypt_optional(self.username.as_deref(), key)?,
             password: decrypt_optional(self.password.as_deref(), key)?,
@@ -183,7 +321,7 @@ pub struct EncryptedSshKey {
 }
 
 impl EncryptedSshKey {
-    fn decrypt(&self, key: &AuthenticatedSymmetricKey) -> Result<DecryptedSshKey, CipherError> {
+    fn decrypt(&self, key: &SymmetricKey) -> Result<DecryptedSshKey, CipherError> {
         Ok(DecryptedSshKey {
             private_key: decrypt_optional(self.private_key.as_deref(), key)?,
             public_key: decrypt_optional(self.public_key.as_deref(), key)?,
@@ -529,9 +667,29 @@ where
     Ok(Option::deserialize(deserializer)?.unwrap_or_default())
 }
 
+/// Keep `data` only when it can be a sealed item. Servers also send the legacy
+/// payload in this property, as an object or as a serialized string, and that
+/// content is already present in the structured properties.
+fn sealed_container<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Data {
+        Text(String),
+        Other(IgnoredAny),
+    }
+
+    Ok(match Data::deserialize(deserializer)? {
+        Data::Text(text) if text.contains("format_version") => Some(text),
+        Data::Text(_) | Data::Other(_) => None,
+    })
+}
+
 fn decrypt_optional(
     value: Option<&str>,
-    key: &AuthenticatedSymmetricKey,
+    key: &SymmetricKey,
 ) -> Result<Option<String>, CipherError> {
     value
         .map(|encrypted| encrypted.parse::<EncryptedString>()?.decrypt_utf8(key))
@@ -562,7 +720,7 @@ mod tests {
 
     #[test]
     fn decrypts_login_cipher_and_extracts_custom_field() -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         let cipher = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         let decrypted = cipher.decrypt(&key)?;
 
@@ -585,7 +743,7 @@ mod tests {
 
     #[test]
     fn decrypts_ssh_key_cipher() -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         let cipher = serde_json::from_str::<EncryptedCipher>(SSH_KEY_CIPHER_JSON)?;
         let decrypted = cipher.decrypt(&key)?;
 
@@ -598,7 +756,7 @@ mod tests {
 
     #[test]
     fn reports_missing_property() -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         let cipher = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         let decrypted = cipher.decrypt(&key)?;
 
@@ -612,7 +770,7 @@ mod tests {
 
     #[test]
     fn reports_unsupported_attachment_property() -> Result<(), Box<dyn std::error::Error>> {
-        let key = AuthenticatedSymmetricKey::from_base64(KEY_B64)?;
+        let key = SymmetricKey::from_base64(KEY_B64)?;
         let cipher = serde_json::from_str::<EncryptedCipher>(LOGIN_CIPHER_JSON)?;
         let decrypted = cipher.decrypt(&key)?;
 
@@ -697,6 +855,7 @@ mod tests {
                 public_key: Some("encrypted-public-key-secret".to_string()),
                 key_fingerprint: Some("encrypted-fingerprint-secret".to_string()),
             }),
+            sealed: Some("encrypted-data-secret".to_string()),
         };
 
         let output = format!("{cipher:?}");
@@ -969,5 +1128,126 @@ mod tests {
             cipher.to_secret_document(),
             Err(CipherError::DuplicateDocumentField { .. })
         ));
+    }
+
+    /// Synthetic vectors written by `scripts/bitwarden_v2.py`, which shares no
+    /// code with this crate.
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct V2Vectors {
+        email: String,
+        password: String,
+        iterations: u32,
+        wrapped_user_key: String,
+        sealed_login: EncryptedCipher,
+        sealed_ssh_key: EncryptedCipher,
+        sealed_identity: EncryptedCipher,
+        without_purpose: EncryptedCipher,
+        field_encrypted: EncryptedCipher,
+        rejected: BTreeMap<String, EncryptedCipher>,
+    }
+
+    impl V2Vectors {
+        fn load() -> Result<(Self, SymmetricKey), Box<dyn std::error::Error>> {
+            let vectors: Self = serde_json::from_str(include_str!("testdata/v2-vectors.json"))?;
+            let key = crate::MasterPasswordUnlockData {
+                salt: vectors.email.clone(),
+                kdf: crate::KdfConfig::Pbkdf2Sha256 {
+                    iterations: vectors.iterations,
+                },
+                master_key_wrapped_user_key: vectors.wrapped_user_key.clone(),
+            }
+            .unlock_user_key(&vectors.password)?;
+            Ok((vectors, key))
+        }
+    }
+
+    #[test]
+    fn decrypts_v2_account_items() -> Result<(), Box<dyn std::error::Error>> {
+        let (vectors, key) = V2Vectors::load()?;
+
+        for item in [&vectors.sealed_login, &vectors.without_purpose] {
+            let login = item.decrypt(&key)?;
+            assert_eq!(login.extract_property("name")?, "app/sealed");
+            let document = login.to_secret_document()?.data;
+            assert_eq!(document.len(), 4);
+            assert_eq!(document["username"], "app");
+            assert_eq!(document["password"], "sealed password");
+            assert_eq!(document["notes"], "café 🌱\nsecond line");
+            assert_eq!(document["API_KEY"], "sealed field");
+        }
+
+        let ssh_key = vectors.sealed_ssh_key.decrypt(&key)?;
+        assert_eq!(ssh_key.extract_property("privateKey")?, "synthetic private");
+        assert_eq!(ssh_key.extract_property("publicKey")?, "synthetic public");
+        assert_eq!(
+            ssh_key.extract_property("keyFingerprint")?,
+            "synthetic fingerprint"
+        );
+
+        // As for V1 items, only login and SSH key properties are exposed.
+        let identity = vectors.sealed_identity.decrypt(&key)?;
+        assert_eq!(identity.extract_property("notes")?, "identity note");
+        assert!(matches!(
+            identity.extract_property("username"),
+            Err(CipherError::MissingProperty { .. })
+        ));
+
+        // The legacy payload that servers repeat in `data` is not a sealed item.
+        let fields = vectors.field_encrypted.decrypt(&key)?;
+        assert_eq!(fields.extract_property("name")?, "app/fields");
+        assert_eq!(fields.extract_property("username")?, "app");
+        assert_eq!(fields.extract_property("password")?, "p".repeat(40));
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_v2_items_that_do_not_match_their_key_or_purpose(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let (vectors, key) = V2Vectors::load()?;
+
+        assert!(!vectors.rejected.is_empty());
+        for (reason, item) in &vectors.rejected {
+            let expected = match reason.as_str() {
+                "other envelope kind"
+                | "other envelope content"
+                | "text used as a key"
+                | "key used as text" => {
+                    |error: &_| matches!(error, CryptoError::UnexpectedContentType)
+                }
+                "critical extension" | "unknown content version" | "trailing bytes" => {
+                    |error: &_| matches!(error, CryptoError::InvalidCose)
+                }
+                "unknown format version" | "missing format version" | "incomplete container" => {
+                    |error: &_| matches!(error, CryptoError::InvalidSealedItem)
+                }
+                "changed algorithm" | "key of another account" | "V1 string under a V2 key" => {
+                    |error: &_| matches!(error, CryptoError::KeyMismatch)
+                }
+                "damaged ciphertext" => |error: &_| matches!(error, CryptoError::DecryptFailed),
+                "bad padding" => |error: &_| matches!(error, CryptoError::InvalidPadding),
+                _ => unreachable!("vector without an expected error: {reason}"),
+            };
+            let Err(CipherError::Crypto(error)) = item.decrypt(&key) else {
+                unreachable!("{reason} should fail to decrypt");
+            };
+            assert!(expected(&error), "{reason}: {error:?}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn ignores_other_data_payloads() -> Result<(), serde_json::Error> {
+        for data in [
+            "null",
+            r#"{"username": null}"#,
+            "[1]",
+            r#""{\"Username\":null}""#,
+        ] {
+            let item: EncryptedCipher =
+                serde_json::from_str(&format!(r#"{{"id":"a","type":1,"data":{data}}}"#))?;
+            assert!(item.sealed.is_none());
+        }
+        Ok(())
     }
 }

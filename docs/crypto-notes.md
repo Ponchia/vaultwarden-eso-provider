@@ -1,8 +1,8 @@
 # Crypto Notes
 
-## Supported Format
+## Account Encryption V1
 
-The first implementation supports authenticated Bitwarden encrypted strings:
+V1 accounts use authenticated Bitwarden encrypted strings:
 
 ```text
 2.<base64 iv>|<base64 ciphertext>|<base64 hmac>
@@ -15,6 +15,49 @@ The symmetric key is the standard 64-byte Bitwarden form:
 
 The HMAC input is `iv || ciphertext`. Decryption verifies the MAC before
 attempting AES-CBC decryption.
+
+## Account Encryption V2
+
+V2 accounts store values as COSE messages ([RFC 9052][cose]) and keys as
+`COSE_Key` maps that name their own algorithm and identifier:
+
+```text
+7.<base64 COSE_Encrypt0>
+```
+
+- **User key:** a padded `COSE_Key` in a type `2` string, under the stretched
+  master key. Its length, over 64 bytes, tells it from a V1 key.
+- **Item key:** a type `7` string under the user key, holding a 64-byte V1 key
+  or a `COSE_Key`.
+- **Text:** a type `7` string, padded to hide its length.
+- **Sealed item:** the item's `data` property. It has a content key wrapped by
+  the item or user key, and one message holding the name, notes, fields and
+  typed payload as CBOR.
+
+Supported algorithms are XAES-256-GCM (`-70010`), XChaCha20-Poly1305 (`-70000`)
+and, for content keys, AES-256-GCM (`3`). Others fail with an error.
+[XAES-256-GCM][xaes] derives a key for each message with AES-CMAC and then uses
+AES-256-GCM.
+
+Before decrypting, the provider requires the authenticated header to name the
+algorithm and identifier of the key in use. It also checks the content type, so
+a key cannot stand in for text, and the declared purpose of a sealed item.
+Unknown critical headers, container versions and content versions are refused.
+
+The provider does not verify the signed account state that V2 clients use to
+protect sharing and key changes. It reads personal items only and does not use
+the account's signing or sharing keys.
+
+The unit vectors come from `scripts/bitwarden_v2.py`, an encoder written from
+the public specifications with a generic CBOR library. The XAES and XChaCha
+primitives are also checked against their published vectors, and the live check
+creates V2 accounts on a real Vaultwarden server. During development the decoder
+also read every item in [Bitwarden's published test accounts][bitwarden-vectors].
+Those are not redistributed here.
+
+[cose]: https://www.rfc-editor.org/rfc/rfc9052
+[xaes]: https://c2sp.org/XAES-256-GCM
+[bitwarden-vectors]: https://github.com/bitwarden/sdk-internal/tree/main/test-vectors/users
 
 ## Explicitly Disabled
 
@@ -35,7 +78,7 @@ It rejects prelogin KDF parameters below Bitwarden's current downgrade
 minimums, and also caps them at Bitwarden's current setting maximums so a
 controller process cannot be asked to perform unbounded key derivation. The
 derived 32-byte master key is stretched with HKDF-SHA256 using `enc` and `mac`
-info labels to decrypt the master-key-wrapped 64-byte user key.
+info labels to decrypt the master-key-wrapped user key.
 
 ## Current Scope
 
