@@ -7,7 +7,7 @@ requirements belong in the [release checklist](public-release-checklist.md).
 
 ## Qualify the next release
 
-Stable `0.5.0` is published with a Vaultwarden-only scope; see its
+Stable `0.6.0` is published with a Vaultwarden-only scope; see its
 [release evidence](stable-readiness.md). Cloud acceptance under #75 and the
 external review and load testing in #76 remain open.
 

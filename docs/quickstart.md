@@ -11,10 +11,10 @@ Sync one personal Vaultwarden login password into `app/app-login` with External
 Secrets Operator (ESO). This walkthrough uses one dedicated account, one exact
 item allowlist and a namespace-local `SecretStore`.
 
-**Release choice:** the commands pin the stable `0.5.0` release.
+**Release choice:** the commands pin the stable `0.6.0` release.
 Review its [release and artifact evidence][release] before installation. Its
 qualification covers Vaultwarden; Bitwarden Cloud remains unverified. The
-previous stable `0.4.0` has a known Argon2 defect, and Vaultwarden 1.38
+older stable `0.4.0` has a known Argon2 defect, and Vaultwarden 1.38
 needs `0.5.0` or later.
 See [release status](stable-readiness.md#published-artifacts-and-current-source).
 
@@ -25,7 +25,7 @@ evidence before use.
 
 [candidate-advisories]: stable-readiness.md#published-candidate-dependency-advisories
 
-[release]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0
+[release]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.6.0
 
 ## 1. Prepare a dedicated account and cluster
 
@@ -36,8 +36,8 @@ You need:
   a healthy controller. Installing this provider does not install ESO.
 - A dedicated Vaultwarden account with one **personal login item** containing a
   test password. Shared organization items and attachments are unsupported.
-  The account must have been **created before Vaultwarden 1.38**: new accounts
-  there use V2 encryption, which `v0.5.0` [cannot read][v2].
+  Accounts created on Vaultwarden 1.38 use [V2 encryption][v2], which needs
+  provider `0.6.0` or later.
 - That account's [personal user API key][api-key] (`client_id` starting with
   `user.` and its `client_secret`) and master password. Organization API keys
   and Bitwarden Secrets Manager machine tokens are different credentials.
@@ -113,7 +113,7 @@ kubectl --context "$BWESO_CONTEXT" -n bweso-system \
 
 helm --kube-context "$BWESO_CONTEXT" upgrade --install bweso \
   oci://ghcr.io/ponchia/charts/vaultwarden-eso-provider \
-  --namespace bweso-system --version 0.5.0 \
+  --namespace bweso-system --version 0.6.0 \
   --set-string config.singleOriginUrl="$BWESO_URL" \
   --set-string credentials.existingSecret.name=bweso-credentials \
   --set-string selectorPolicy.configMap.name=bweso-selector-policy \

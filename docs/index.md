@@ -24,8 +24,8 @@ or [failure and recovery runbook](operations/failure-and-recovery.md).
 
 | Question | Current answer |
 | --- | --- |
-| Which release does the quickstart use? | Stable **[v0.5.0](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0)**, with **Vaultwarden-only qualification**. |
-| Does it work with Vaultwarden 1.38? | **Yes, from `v0.5.0`.** Upgrade the provider before Vaultwarden; see the [upgrade notes](release-notes.md). Accounts **created on** 1.38 are [not supported yet](https://github.com/Ponchia/vaultwarden-eso-provider/issues/131). |
+| Which release does the quickstart use? | Stable **[v0.6.0](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.6.0)**, with **Vaultwarden-only qualification**. |
+| Does it work with Vaultwarden 1.38? | **Yes, from `v0.5.0`.** Upgrade the provider before Vaultwarden; see the [upgrade notes](release-notes.md). Accounts **created on** 1.38 need [`v0.6.0` or later](compatibility.md#account-encryption-v2). |
 | Does the release include the December dependency patches? | **Yes:** `serde_json` 1.0.157 and `url` 2.5.9. The [11 December 2026 advisory inventory][candidate-advisories] records the affected earlier rc.3 versions and the evidence limits. |
 | Is the previous stable release suitable for Argon2 accounts? | **`v0.4.0` has a known Argon2 salt-preprocessing defect.** Do not weaken the account's KDF or roll an Argon2 account back to it. Read the [upgrade notes](release-notes.md). |
 | Is Bitwarden Cloud qualified? | **No.** Endpoint configuration is implemented, but Cloud remains unverified and deferred in [#75](https://github.com/Ponchia/vaultwarden-eso-provider/issues/75). |
