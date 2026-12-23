@@ -1,5 +1,5 @@
 site_name: Vaultwarden ESO
-site_url: https://ponchia.github.io/vaultwarden-eso-provider/
+site_url: https://docs.zeno.observer/vaultwarden-eso-provider/
 site_description: >-
   Sync selected Vaultwarden vault fields to Kubernetes Secrets with a direct
   Rust webhook for External Secrets Operator. Install, configure, and operate

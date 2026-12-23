@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://ponchia.github.io"
+BASE = "https://docs.zeno.observer"
 PREFIX = "/vaultwarden-eso-provider/"
 PROOF = "googlecd800168743a1e13.html"
 BING = "EBC08C0B8715398795FFEDE55C8375CA"

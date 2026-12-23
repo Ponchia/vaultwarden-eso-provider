@@ -21,8 +21,8 @@ annotations:
   artifacthub.io/category: security
   artifacthub.io/links: |
     - name: documentation
-      url: https://ponchia.github.io/vaultwarden-eso-provider/
+      url: https://docs.zeno.observer/vaultwarden-eso-provider/
     - name: quickstart
-      url: https://ponchia.github.io/vaultwarden-eso-provider/quickstart/
+      url: https://docs.zeno.observer/vaultwarden-eso-provider/quickstart/
     - name: support
       url: https://github.com/Ponchia/vaultwarden-eso-provider/issues
