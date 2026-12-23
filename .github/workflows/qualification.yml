@@ -71,6 +71,11 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - name: Prepare independent fixture tooling
+        env:
+          # pip runs `rustc --version` and kills it after 0.5 seconds. Here that
+          # starts installing rust-toolchain.toml's version, and the half-made
+          # toolchain can break the Rust install step below.
+          RUSTUP_AUTO_INSTALL: "0"
         run: |
           echo "KUBECONFIG=${RUNNER_TEMP}/bweso-interop.kubeconfig" >> "${GITHUB_ENV}"
           python3 -m venv "${RUNNER_TEMP}/qualification-venv"
