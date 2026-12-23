@@ -15,7 +15,7 @@ the secret value.
 
 ## Compatibility and release status
 
-This README describes chart **`0.5.0`**, with a
+This README describes chart **`0.6.0`**, with a
 **Vaultwarden-only release scope**. A source version does not prove that its
 registry artifacts exist or passed qualification. Before using the registry
 install below, confirm that the matching [GitHub Release][releases] is published
@@ -26,8 +26,9 @@ Shared organization items and attachments are unsupported. This is a Password
 Manager integration; Bitwarden Secrets Manager is a separate product.
 
 Vaultwarden 1.38 needs provider `0.5.0` or later; upgrade the provider first.
-The previous stable `0.4.0` also has a known Argon2 salt-preprocessing
-defect; keep account KDF settings intact and review the
+Accounts created on Vaultwarden 1.38 need `0.6.0`. The older stable `0.4.0` has
+a known Argon2 salt-preprocessing defect; keep account KDF settings intact and
+review the
 [upgrade notes](https://docs.zeno.observer/vaultwarden-eso-provider/release-notes/).
 Source changes on `main` do not alter published chart or image artifacts.
 See [release evidence](https://docs.zeno.observer/vaultwarden-eso-provider/stable-readiness/)
@@ -60,7 +61,7 @@ The command below assumes you have followed the quickstart to prepare:
   trusts. Configure a CA bundle first if your server uses a private CA.
 
 Replace the example context and origin. This example explicitly selects
-`0.5.0`; run it only after that release passes the publication and
+`0.6.0`; run it only after that release passes the publication and
 signed-artifact checks above. The quickstart's credential and ESO-resource
 steps still apply; do not combine this chart with a different provider version.
 
@@ -69,7 +70,7 @@ BWESO_CONTEXT='your-test-cluster'
 
 helm --kube-context "$BWESO_CONTEXT" upgrade --install bweso \
   oci://ghcr.io/ponchia/charts/vaultwarden-eso-provider \
-  --namespace bweso-system --version 0.5.0 \
+  --namespace bweso-system --version 0.6.0 \
   --set-string config.singleOriginUrl='https://vaultwarden.example.com' \
   --set-string credentials.existingSecret.name=bweso-credentials \
   --set-string selectorPolicy.configMap.name=bweso-selector-policy \

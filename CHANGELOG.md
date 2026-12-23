@@ -8,7 +8,10 @@ Release notes are generated from merged pull requests using
 [`.github/release.yml`](.github/release.yml). Maintainers should label PRs
 before release so generated notes land in the right category.
 
-## Unreleased
+## v0.6.0
+
+Adds support for accounts created on Vaultwarden 1.38. Qualified for Vaultwarden
+only. Read the [upgrade notes](docs/release-notes.md) before upgrading.
 
 - Read accounts that use Bitwarden's V2 encryption, which the web vault in
   Vaultwarden 1.38 gives to new accounts. This covers V2 user and item keys,

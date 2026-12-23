@@ -1,33 +1,45 @@
-# 0.5.0 upgrade notes
+# 0.6.0 upgrade notes
 
-These notes describe stable `v0.5.0`, the first stable release since `v0.4.0`.
-Confirm the matching [GitHub Release][releases], its signed artifacts and the
+These notes describe stable `v0.6.0`. Confirm the matching
+[GitHub Release][releases], its signed artifacts and the
 [recorded native artifact qualification][evidence] before installing it.
 
-[releases]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0
+[releases]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.6.0
 [evidence]: https://docs.zeno.observer/vaultwarden-eso-provider/stable-readiness/#published-artifacts-and-current-source
 
-## Upgrade the provider before Vaultwarden 1.38
+## Accounts created on Vaultwarden 1.38 now work
 
-Vaultwarden 1.38 returns `fields: null` for items without custom fields. Every
-earlier provider release, including `v0.4.0` and `v0.5.0-rc.4`, rejects that
-response. One such item in the account makes every refresh fail with HTTP 502.
-Existing Kubernetes Secrets are kept but stop updating.
+The web vault in Vaultwarden 1.38 gives new accounts Bitwarden's V2 encryption.
+`v0.5.0` and earlier cannot read those accounts, and every refresh fails.
+`v0.6.0` reads both the old and the new format. No configuration changes.
 
-Install `v0.5.0` first, then upgrade Vaultwarden. If Vaultwarden 1.38 is already
-running, upgrading the provider restores refreshes.
+**Upgrade the provider before you rotate the account's encryption key** or accept
+an encryption upgrade in a Bitwarden client. Either can move an existing account
+to V2, which cannot be undone. From then on the provider **cannot be rolled back
+below `v0.6.0`**: refreshes would fail, and existing Kubernetes Secrets would be
+kept but stop updating.
 
 **Release qualification scope: Vaultwarden only.** Bitwarden Cloud acceptance
 is deferred in #75 and remains unverified. See
 [stable readiness](https://docs.zeno.observer/vaultwarden-eso-provider/stable-readiness/).
 
-## Changes since 0.5.0-rc.4
+## Changes since 0.5.0
 
-- Vaults from Vaultwarden 1.38 are read correctly, and the live checks now run
-  against Vaultwarden 1.38.0.
-- Request metrics group non-standard HTTP methods as `other`. Previously an
-  unauthenticated caller could add an unlimited number of metric series.
-- Locked dependencies and their notices are refreshed.
+- V2 user and item keys, individually encrypted values and items sealed as a
+  whole are read. The supported algorithms are in the
+  [crypto notes](https://docs.zeno.observer/vaultwarden-eso-provider/crypto-notes/#account-encryption-v2).
+- The provider reports client version `2026.10.2` to the server, because
+  Vaultwarden 1.38 refuses V2 accounts to older clients.
+- The new code adds AES-GCM, ChaCha20-Poly1305 and CBOR libraries to the locked
+  dependencies and notices.
+
+## Upgrade before Vaultwarden 1.38
+
+Skip this if you run `v0.5.0`. Earlier releases reject the `fields: null` that
+Vaultwarden 1.38 returns for items without custom fields. One such item makes
+every refresh fail with HTTP 502. Upgrade the provider first, then Vaultwarden.
+If Vaultwarden 1.38 is already running, upgrading the provider restores
+refreshes.
 
 ## Changes when upgrading from 0.4.0
 
@@ -50,7 +62,7 @@ stale fallback.
 selected items are available as a separate, deliberate policy change.
 
 **Dependencies.** `v0.4.0` locks dependency versions with published RustSec
-advisories, including TLS and JSON parsing libraries. The `v0.5.0` lockfile is
+advisories, including TLS and JSON parsing libraries. Later lockfiles are
 audited in CI. An advisory match does not show that an issue is exploitable
 through the provider. See the [advisory inventory][advisories].
 
@@ -68,10 +80,15 @@ consumer target names. Test in a disposable namespace before replacing a
 working provider; do not delete consumer Secrets as part of an upgrade.
 
 For rollback, restore the previous pinned chart, image and values through your
-GitOps source. Do not roll back to an earlier provider while running Vaultwarden
-1.38, and do not roll back an Argon2 account to `v0.4.0`. A rollback also restores
-the older dependency versions. Rolling back a binary cannot reverse a source
-credential rotation or restore a deleted consumer Secret.
+GitOps source. Check the account and server first:
+
+- With a V2 account, do not go below `v0.6.0`.
+- With Vaultwarden 1.38, do not go below `v0.5.0`.
+- With an Argon2 account, do not go back to `v0.4.0`.
+
+A rollback also restores the older dependency versions. Rolling back a binary
+cannot reverse a source credential rotation or restore a deleted consumer
+Secret.
 
 ## Limits
 
