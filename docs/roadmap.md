@@ -7,12 +7,9 @@ requirements belong in the [release checklist](public-release-checklist.md).
 
 ## Qualify the next release
 
-The `0.5.0-rc.1` prerelease contains the Argon2 fix, safer deletion signals,
-bounded KDF work, scoped authentication and optional stale cache. Native
-AMD64/ARM64 packages have disposable Vaultwarden/ESO qualification. Published
-bytes also need the signature-checked release-artifact run. The prepared
-0.5.0 stable release is scoped to Vaultwarden; Cloud acceptance under #75 is
-deferred and no longer blocks that release.
+Stable `0.5.0` is published with a Vaultwarden-only scope; see its
+[release evidence](stable-readiness.md). Cloud acceptance under #75 and the
+external review and load testing in #76 remain open.
 
 Acceptance requires a passing current-head CI and interoperability run, both
 native packaged checks, release artifact verification and deliberate

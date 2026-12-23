@@ -1,17 +1,24 @@
-# Stable 0.5.0 readiness
+# Stable 0.5.0 release evidence
 
-The source is prepared for stable `v0.5.0`, which is **not published** until
-its release workflow succeeds. The maintainer authorized that publication on
-23 December 2026. The latest published prerelease is
-[`v0.5.0-rc.4`](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4),
-which includes the December dependency patches and retains the **Vaultwarden-only
-release scope**. Its publication and exact artifact evidence are recorded below.
-The earlier rc.1 and rc.3 qualification records remain historical evidence;
-they do not qualify a newer dependency graph.
+Stable [`v0.5.0`](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0)
+was published on 23 December 2026 with a **Vaultwarden-only release scope**. Its
+publication and exact artifact evidence are recorded below. The rc.1, rc.3 and
+rc.4 records remain historical evidence; they do not qualify a newer release.
 
 ## Published artifacts and current source
 
-### Current v0.5.0-rc.4 evidence
+### Current v0.5.0 evidence
+
+| Evidence | Verified record |
+| --- | --- |
+| Publication date | 23 December 2026 |
+| Exact release source commit | [`1ead4210f26b06cbcb9796b9024c52b0279ef9d5`](https://github.com/Ponchia/vaultwarden-eso-provider/commit/1ead4210f26b06cbcb9796b9024c52b0279ef9d5) |
+| Release publication workflow | [Release run 51332013232](https://github.com/Ponchia/vaultwarden-eso-provider/actions/runs/51332013232) |
+| Signed published-byte qualification | [Qualification run 51333505482](https://github.com/Ponchia/vaultwarden-eso-provider/actions/runs/51333505482) |
+| Backend | Vaultwarden 1.38.0 and ESO 2.12.0 |
+| AMD64 and ARM64 result | **Passed on both native architectures** |
+
+### Historical v0.5.0-rc.4 evidence
 
 | Evidence | Verified record |
 | --- | --- |
@@ -28,7 +35,7 @@ and pass on both native architectures. Source-only checks do not establish
 that evidence. Generated digests remain with the signed release inventory.
 
 Later changes on `main` are **not automatically included** in the published
-release ([changes after rc.4](https://github.com/Ponchia/vaultwarden-eso-provider/compare/v0.5.0-rc.4...main)).
+release ([changes after v0.5.0](https://github.com/Ponchia/vaultwarden-eso-provider/compare/v0.5.0...main)).
 A green `main` build does not update an installed image or qualify different
 source as the published artifact. Never move an existing release tag or replace
 its downloads to incorporate later changes.
@@ -46,8 +53,8 @@ The December patches are distributed in rc.4; they are not added retroactively
 to the immutable rc.3 artifacts. Review the dated advisory inventory below
 before selecting or restoring an rc.3 artifact.
 
-Stable promotion needs its own matching metadata and acceptance evidence;
-prerelease qualification does not automatically qualify `v0.5.0`.
+Stable `v0.5.0` has its own metadata and acceptance evidence, recorded above.
+Prerelease qualification does not carry over to it.
 
 On 16 October 2026 the maintainer deferred Bitwarden Cloud acceptance. The
 `0.5.0` release line has **Vaultwarden-only qualification**: issue #75
@@ -191,7 +198,8 @@ does not qualify `v0.5.0`.
 
 ## Qualify a new Vaultwarden-scoped release
 
-Keep the published `v0.5.0-rc.3` and `v0.5.0-rc.4` tags and artifacts unchanged.
+Keep the published `v0.5.0` tag and artifacts, and those of its release
+candidates, unchanged.
 For a later candidate, update its version deliberately and pass the exact-head
 source, interoperability and both native packaged checks before its new tag.
 Cloud acceptance stays deferred for the Vaultwarden-only scope.

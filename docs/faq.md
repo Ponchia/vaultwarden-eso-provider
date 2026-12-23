@@ -27,15 +27,15 @@ Vaultwarden, or ESO component.
 [bws]: https://external-secrets.io/latest/provider/bitwarden-secrets-manager/
 [cli]: https://external-secrets.io/latest/examples/bitwarden/
 
-## Which release should I evaluate?
+## Which release should I use?
 
-The published candidate is **[v0.5.0-rc.4][rc4]**, a prerelease with
-**Vaultwarden-only qualification**. Stable `v0.5.0` has not been published.
+Use stable **[v0.5.0][release]**, which has **Vaultwarden-only qualification**.
+It is the first version that supports Vaultwarden 1.38; upgrade the provider first.
 Current documentation follows `main`, which can include changes absent from
-that candidate. Start with the [release status and exact artifact evidence](stable-readiness.md#published-artifacts-and-current-source),
-then follow the [quickstart](quickstart.md) for the explicitly pinned candidate.
+that release. Start with the [release status and exact artifact evidence](stable-readiness.md#published-artifacts-and-current-source),
+then follow the [quickstart](quickstart.md) for the pinned version.
 
-The release includes `serde_json` 1.0.157 and `url` 2.5.9 for the
+The release includes the fixes for the
 [11 December 2026 RustSec advisory inventory][candidate-advisories]. The affected
 versions remain in the earlier `v0.5.0-rc.3` artifacts. Each release needs its
 own published-byte qualification; a source audit cannot replace that evidence.
@@ -48,7 +48,7 @@ Do not weaken the account's KDF to work around it or roll an Argon2 account
 back to that release. Review the [upgrade notes](release-notes.md) before
 changing a working installation.
 
-[rc4]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0-rc.4
+[release]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0
 
 ## Does it support Bitwarden Cloud?
 
