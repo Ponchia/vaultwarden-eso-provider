@@ -17,6 +17,11 @@ Manager (`bws`) is not in scope and is not available in Vaultwarden in any case.
 and ARM64. **Vaultwarden 1.38 needs provider `v0.5.0` or later:** it returns
 `fields: null` for items without custom fields, which earlier providers reject.
 
+**Accounts with V2 encryption are unsupported**, tracked in [#131](https://github.com/Ponchia/vaultwarden-eso-provider/issues/131).
+The web vault in Vaultwarden 1.38 creates new accounts in that format. Existing
+accounts keep the old format when the server is upgraded. Do not rotate the
+encryption key of the provider's account: a client can use that to move it to V2.
+
 `v0.5.0-rc.1` contains the corrected Argon2 salt preprocessing and independent
 regression vectors. Both native AMD64 and ARM64 candidate packages were exercised
 against Vaultwarden 1.37.4 and ESO 2.12.0 for that candidate, including mounted
