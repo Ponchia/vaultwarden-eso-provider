@@ -191,6 +191,17 @@ window that matches how long your workloads may safely keep the previous vault
 value. A longer window improves outage tolerance but can delay propagation of a
 vault update while the upstream service is unavailable.
 
+### Do not refresh faster than Vaultwarden allows
+
+The provider signs in again on every refresh. By default, Vaultwarden allows ten
+sign-ins from one IP address, then one per minute, and answers HTTP `429` above
+that. ESO then waits longer after every error, so updates and deletions arrive
+late.
+
+Keep `cacheTtlSeconds` at 60 or more. For a shorter value, or for several
+providers that reach Vaultwarden from the same address, raise
+`LOGIN_RATELIMIT_MAX_BURST` or lower `LOGIN_RATELIMIT_SECONDS` on the server.
+
 ## Recommended Production Pattern
 
 For each namespace or trust boundary:
