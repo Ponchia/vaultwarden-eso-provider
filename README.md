@@ -26,7 +26,7 @@ with Bitwarden, Vaultwarden, or External Secrets Operator.
 
 ## Release status
 
-**Stable release: [v0.5.0](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0)**,
+**Stable release: [v0.6.0](https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.6.0)**,
 with **Vaultwarden-only release qualification**. Bitwarden Cloud remains unverified
 and deferred in [#75](https://github.com/Ponchia/vaultwarden-eso-provider/issues/75).
 
@@ -34,14 +34,13 @@ and deferred in [#75](https://github.com/Ponchia/vaultwarden-eso-provider/issues
 first. Earlier versions cannot read a vault that has an item without custom
 fields, so every secret stops refreshing.
 
-**Accounts created on Vaultwarden 1.38 do not work with `v0.5.0`.** Its web vault
-gives new accounts Bitwarden's V2 encryption. `main` can read them, but no
-release includes that yet. With `v0.5.0`, use an account created before 1.38 and
-do not rotate its encryption key: that can move it to V2, which cannot be
-undone. See [compatibility](docs/compatibility.md#account-encryption-v2).
+**Accounts created on Vaultwarden 1.38 need provider `v0.6.0` or later.** Its web
+vault gives new accounts Bitwarden's V2 encryption. Upgrade the provider before
+you rotate an existing account's encryption key: that can move it to V2, which
+cannot be undone. See [compatibility](docs/compatibility.md#account-encryption-v2).
 
-`v0.5.0` also includes the Argon2, deletion-safety, TLS and dependency advisory
-fixes from its release candidates. See [published artifacts versus current
+`v0.6.0` also includes the Argon2, deletion-safety, TLS and dependency advisory
+fixes from `v0.5.0`. See [published artifacts versus current
 source](docs/stable-readiness.md#published-artifacts-and-current-source) for the
 publication date, exact source commit, release workflow and qualification of
 the signed published bytes. Later changes on `main` are not automatically
@@ -54,7 +53,7 @@ an older artifact or rolling back.
 
 [candidate-advisories]: docs/stable-readiness.md#published-candidate-dependency-advisories
 
-**The previous stable `v0.4.0` has a known Argon2 salt-preprocessing defect.**
+**The older stable `v0.4.0` has a known Argon2 salt-preprocessing defect.**
 Do not weaken an account's KDF to work around it or use it to roll back an
 Argon2 account. Review the upgrade and rollback instructions
 before changing a working deployment.
@@ -66,9 +65,9 @@ qualified scope**; acceptance is deferred in #75, not marked passed.
 Split-endpoint support remains implemented, but is not a current Cloud certification.
 Shared organization items and attachments remain unsupported.
 
-The `0.5.0` release adds capability-scoped bearer tokens, opt-in bounded
-stale-cache fallback, safer deletion/error semantics and an operator KDF memory
-budget.
+The `0.6.0` release adds V2 account support. `0.5.0` added capability-scoped
+bearer tokens, opt-in bounded stale-cache fallback, safer deletion/error
+semantics and an operator KDF memory budget.
 Read the [changelog](CHANGELOG.md) and [upgrade notes](docs/release-notes.md).
 A source update does not update an installed image automatically.
 
@@ -96,7 +95,7 @@ For a first deployment, follow the [end-to-end quickstart](docs/quickstart.md).
 Read the [configuration guide](docs/install/eso-webhook.md) and
 [threat model](docs/threat-model.md) before adapting this shorter example.
 This example pins
-`0.5.0`; confirm its published artifacts and verification evidence on
+`0.6.0`; confirm its published artifacts and verification evidence on
 GitHub Releases before installing. The Cloud qualification limitation above applies.
 
 Prerequisites: Kubernetes, ESO, Helm with OCI support, a dedicated user API key,
@@ -118,7 +117,7 @@ kubectl -n bweso-system create configmap bweso-selector-policy \
 
 helm upgrade --install bweso \
   oci://ghcr.io/ponchia/charts/vaultwarden-eso-provider \
-  --namespace bweso-system --version 0.5.0 \
+  --namespace bweso-system --version 0.6.0 \
   --set-string config.singleOriginUrl='https://vaultwarden.example.com' \
   --set-string credentials.existingSecret.name='bweso-credentials' \
   --set-string selectorPolicy.configMap.name='bweso-selector-policy'
@@ -138,7 +137,7 @@ Use separate accounts and deployments where that distinction matters.
 
 Allow only reviewed `id:` selectors. Policy is **item-level**, not field-level:
 access to an item allows any supported property on that item. Scoped tokens in
-the `0.5.0` release add caller-specific limits, but do not change the
+`0.5.0` and later add caller-specific limits, but do not change the
 upstream account's privileges. Restrict access to the provider namespace and
 workload token Secrets.
 

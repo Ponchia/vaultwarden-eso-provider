@@ -4,7 +4,7 @@ This project targets the Bitwarden Password Manager vault protocol. The
 primary target is **Vaultwarden** (and self-hosted Bitwarden Password Manager
 exposed through a single origin); **Bitwarden Cloud Password Manager** has an
 implemented split-endpoint mode, but live Cloud acceptance is deferred and
-unverified. The published stable `v0.5.0` has a
+unverified. The published stable `v0.6.0` has a
 **Vaultwarden-only release scope**. Its own [artifact qualification](stable-readiness.md#published-artifacts-and-current-source)
 is recorded separately from the release candidates. Neither a stable version
 label nor shared protocol code certifies other backends.
@@ -13,12 +13,12 @@ Manager (`bws`) is not in scope and is not available in Vaultwarden in any case.
 
 ## Release qualification
 
-`v0.5.0` is qualified against Vaultwarden 1.38.0 and ESO 2.12.0 on native AMD64
+`v0.6.0` is qualified against Vaultwarden 1.38.0 and ESO 2.12.0 on native AMD64
 and ARM64. **Vaultwarden 1.38 needs provider `v0.5.0` or later:** it returns
 `fields: null` for items without custom fields, which earlier providers reject.
 
 Vaultwarden 1.38 also introduces [account encryption V2](#account-encryption-v2),
-which `v0.5.0` cannot read.
+which needs provider `v0.6.0` or later.
 
 `v0.5.0-rc.1` contains the corrected Argon2 salt preprocessing and independent
 regression vectors. Both native AMD64 and ARM64 candidate packages were exercised
@@ -51,9 +51,9 @@ encryption. Existing accounts keep the old format when the server is upgraded.
 - **`v0.5.0` and earlier cannot read V2 accounts.** With these versions, do not
   rotate the encryption key of the provider's account: a client can use that to
   move it to V2, which cannot be undone.
-- **`main` reads V2 accounts** on Vaultwarden 1.38, including items sealed as a
-  whole. No release includes this yet.
-- Once an account uses V2, do not roll the provider back to `v0.5.0`. Every
+- **`v0.6.0` and later read V2 accounts** on Vaultwarden 1.38, including items
+  sealed as a whole.
+- Once an account uses V2, do not roll the provider back below `v0.6.0`. Every
   refresh would fail. ESO keeps existing Kubernetes Secrets but cannot update
   them.
 
@@ -148,7 +148,7 @@ Implemented:
 
 - User API-key login with master-password unlock data.
 - PBKDF2-SHA256; corrected Argon2id support in `0.5.0-rc.1`.
-- Authenticated Bitwarden encrypted strings, and on `main` account encryption V2.
+- Authenticated Bitwarden encrypted strings, and account encryption V2 since `0.6.0`.
 - Login, secure-note notes, custom fields, TOTP fields, and SSH key fields.
 - Individual vault item sync against single-origin and split endpoint layouts.
 - Single-field ESO sync through `remoteRef` and whole-item ESO sync through

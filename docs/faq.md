@@ -29,8 +29,9 @@ Vaultwarden, or ESO component.
 
 ## Which release should I use?
 
-Use stable **[v0.5.0][release]**, which has **Vaultwarden-only qualification**.
-It is the first version that supports Vaultwarden 1.38; upgrade the provider first.
+Use stable **[v0.6.0][release]**, which has **Vaultwarden-only qualification**.
+It reads accounts created on Vaultwarden 1.38. Upgrade the provider before
+Vaultwarden.
 Current documentation follows `main`, which can include changes absent from
 that release. Start with the [release status and exact artifact evidence](stable-readiness.md#published-artifacts-and-current-source),
 then follow the [quickstart](quickstart.md) for the pinned version.
@@ -48,7 +49,7 @@ Do not weaken the account's KDF to work around it or roll an Argon2 account
 back to that release. Review the [upgrade notes](release-notes.md) before
 changing a working installation.
 
-[release]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.5.0
+[release]: https://github.com/Ponchia/vaultwarden-eso-provider/releases/tag/v0.6.0
 
 ## Does it support Bitwarden Cloud?
 
